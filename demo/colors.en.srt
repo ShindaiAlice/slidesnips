@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:02,950
+Can one color look like two?
+
+2
+00:00:03,000 --> 00:00:05,950
+Let's explore hue, lightness and proportion.
+
+3
+00:00:06,000 --> 00:00:08,950
+Hue is the color we name.
+
+4
+00:00:09,000 --> 00:00:11,950
+Neighbors on the wheel often go well together.
+
+5
+00:00:12,000 --> 00:00:14,950
+The two gray squares are identical.
+
+6
+00:00:15,000 --> 00:00:17,950
+The background changes how bright they look.
+
+7
+00:00:18,000 --> 00:00:20,950
+Complementary colors sit opposite each other.
+
+8
+00:00:21,000 --> 00:00:23,950
+Blue and orange make a bold pair.
+
+9
+00:00:24,000 --> 00:00:26,950
+Try 60% main color and 30% secondary color.
+
+10
+00:00:27,000 --> 00:00:29,950
+Use the last 10% for an accent.
