@@ -1,23 +1,42 @@
 # SlideSnips
 
-[简体中文](README.md) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [30-second demo (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.1.0/SlideSnips-demo.mp4) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
+[Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [34-second walkthrough (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/SlideSnips-demo.mp4) · [Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.en.slidesnips.json) · [简体中文](README.md)
 
 **Remember the sentence but forgot the slide?** Drop in a lecture recording and its captions. Search for a phrase, see the slide and jump to the moment it was said. Save a searchable handout that works offline.
 
-![A color theory video and five extracted slides with timestamped captions.](docs/preview-en.png)
+[![A color theory video and five extracted slides with timestamped captions.](docs/preview-en.png)](https://shindaialice.github.io/slidesnips/?lang=en)
 
 ## Try it in 15 seconds
 
-1. [Download SlideSnips.html](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) and open it in desktop Edge or Chrome. Everything runs in that file. If you cloned the repository, open the root [index.html](index.html).
+1. [Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) in desktop Edge or Chrome. For offline use, download [SlideSnips.html](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) or open [index.html](index.html) from the repo.
 2. The built-in silent clip is 30 seconds long. Search for **background** and click the second line of slide 3 to jump to **00:15**. Click **EN** in the header if the interface is in Chinese.
-3. Choose **Export → Offline HTML**. Open the saved handout without the app. The pictures and text are included. Choose **Link video** and pick [colors.webm](demo/colors.webm) to replay the example.
+3. Star the slide and click the pencil to add a note. **Starred** shows just the slides you marked. **Focus** hides the illustration.
+
+## Save your work
+
+| Goal | Action | File |
+| --- | --- | --- |
+| Keep editing later | Project → Save project | A `.slidesnips.json` file with filenames, images, captions, notes, stars, playback position, speed and detection settings |
+| Share a handout | Export → Offline HTML | A standalone reader with search, starred slides and optional playback |
+| Print a copy | Export → Print / Save PDF | Every slide with captions, notes and stars |
+
+Choose **Project → Open project** or drop the saved file into the editor. You can edit notes, merge slides and export without the recording. To play, capture or scan again, choose **Link original video**. You can also drop a project and its video together. The editor checks duration and resolution. Different recordings can share both, so check the content. The bundled demo reconnects automatically.
+
+Save manually and check the download before closing the tab. All outputs include every slide, even while filtering. The video stays separate. Check filenames and lesson contents before sharing a project.
+
+[Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.en.slidesnips.json) · [Sample handout](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color-handout.en.html) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
+
+## Review faster
+
+- Press `/` to search captions, notes or a timestamp. The previous and next buttons or `←` and `→` move through the visible results.
+- Choose a playback speed from 0.5× to 2×. The arrow keys still move the cursor while editing text.
+- After capturing, replacing or merging, choose **Undo** or press `Ctrl+Z` / `⌘Z` outside a text field. You can undo the most recent slide operation until the next edit. Merges retain the notes, captions and stars.
 
 ## Use your own recording
 
 - Drop a local video and an optional UTF-8 caption file. You can also load captions after extraction. Supported formats include SRT, WebVTT and Bilibili BCC/JSON with a `body` array of `from`, `to` and `content` entries in seconds.
 - **Crop area** excludes a webcam or sidebar from future captures. **Extract slides** samples every two seconds by default, compares low-resolution frames and refines the time of each detected cut. Adjusting only the threshold reuses the samples.
 - Click a caption to seek. Pause and **Capture frame** to insert a missed slide. The pencil adds notes. The camera replaces the slide image. The arrow merges a slide into the preceding one with its text and notes. Captions follow their start times.
-- Export includes all slides, even when a search is active. Save an HTML reader or choose **Print / Save PDF**. Save before closing or reloading the editor. The handout is read-only and the footage stays separate.
 
 ## Tuning
 
@@ -42,4 +61,4 @@ node build.js
 node --test
 ```
 
-[How it works and testing](docs/development.md) · [MIT license](LICENSE)
+[How it works and testing](docs/development.md) · [MIT license for the code](LICENSE) · [Artwork](docs/ARTWORK.md)

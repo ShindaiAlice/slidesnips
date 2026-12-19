@@ -1,16 +1,36 @@
 # SlideSnips · 课页
 
-[English](README.en.md) · [下载单文件](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [30 秒操作演示](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.1.0/SlideSnips-demo.mp4) · [示例视频](demo/colors.webm) · [示例字幕](demo/colors.srt)
+[在线试用](https://shindaialice.github.io/slidesnips/?lang=zh) · [下载离线版](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [34 秒操作演示](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/SlideSnips-demo.mp4) · [示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.slidesnips.json) · [English](README.en.md)
 
 **记得老师说过一句话，忘了在哪一页？** 把本地录像和字幕拖进 SlideSnips，搜原话、看课件、点回讲解那一秒。导出的图文讲义离线也能搜。
 
-![色彩课示例。左边是视频，右边是按换页时间切分的五张课件和十条可跳转字幕。](docs/preview.png)
+[![教室主题的课页编辑器，左边是播放器，右边是五张课件和十条可跳转字幕。](docs/preview.png)](https://shindaialice.github.io/slidesnips/?lang=zh)
 
 ## 先试 15 秒
 
-1. [下载 SlideSnips.html](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html)，用桌面版 Edge 或 Chrome 打开。只需这一个文件。下载源码的用户可以直接打开根目录的 [index.html](index.html)。
+1. 用桌面版 Edge 或 Chrome 打开[在线编辑器](https://shindaialice.github.io/slidesnips/?lang=zh)。如需离线使用，下载 [SlideSnips.html](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) 后双击打开。也可以直接打开源码根目录的 [index.html](index.html)。
 2. 内置示例是 30 秒的无声录屏。搜 **背景**，会找到第 3 页。点第二句字幕，播放器跳到 **00:15**。界面若为英文，可点右上角的「中文」切换。
-3. 点 **导出讲义 → 离线 HTML 讲义**。关掉工具，双击下载的讲义，仍可查看图片和搜索文字。如要回看原片，点 **关联原视频** 选择对应录像。示例原片是 [colors.webm](demo/colors.webm)。
+3. 点这页的星标和铅笔，加一条笔记。点 **重点** 只看标过星的课页，或点页头的 **专注模式** 收起插画。
+
+## 保存进度或分享讲义
+
+| 想做什么 | 操作 | 得到的文件 |
+| --- | --- | --- |
+| 下次接着编 | 编辑进度 → 保存进度 | `.slidesnips.json`，包含文件名、课页截图、字幕、笔记、星标、播放位置、倍速和提取设置 |
+| 发给同学阅读 | 导出讲义 → 离线 HTML 讲义 | 可搜索、筛选重点、关联原视频的阅读版 |
+| 纸上复习 | 导出讲义 → 打印 / 另存 PDF | 按顺序排版的全部课页、字幕、星标和笔记 |
+
+下次打开 **编辑进度 → 打开进度**，或拖入上次保存的文件，便能继续改笔记、合并课页和导出。进度和讲义都不含原视频。回放、截帧或重新提取需要点 **关联原视频**，也可以把进度文件和录像一起拖入编辑器。编辑器会核对分辨率和时长，同规格的录像仍需自行核对内容。内置示例可直接恢复播放。
+
+保存和导出均包含所有课页，即使正在搜索或只看重点。**关闭网页前请手动保存并确认下载成功**。进度文件含课程内容和原文件名，分享时请检查截图、字幕和笔记。
+
+[下载可编辑的示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.slidesnips.json) · [下载示例讲义](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color-handout.html) · [示例录像](demo/colors.webm) · [示例字幕](demo/colors.srt)
+
+## 快速复习
+
+- 按 `/` 搜索字幕、笔记或时间。播放键两侧的箭头和键盘 `←` `→` 在当前筛选结果之间翻页。
+- 播放器支持 0.5 到 2 倍速。编辑笔记时方向键仍可移动光标。
+- 手动截帧、替换图片或合并页后，可在下一次编辑前点 **撤销**，或在输入框外按 `Ctrl+Z` / `⌘Z`。仅保留上一次操作。合并会把字幕、笔记和星标留在前一页。
 
 ## 整理自己的视频
 
@@ -18,7 +38,6 @@
 - **框选区域** 可排除讲师摄像头或边栏，框选结果会用于接下来提取和手动截取的画面。
 - **提取课页** 默认每 2 秒取样。稳定画面变化达到 2% 时尝试分出新页，再在相邻采样点之间细查切换时间。只调整阈值后再次提取会复用已采的低分辨率画面。
 - **修页** 时，漏页就暂停并截取当前帧。点铅笔写笔记，相机替换本页图片，弯箭头把本页文字和笔记并到上一页。每句字幕按起始时间归页。
-- **导出** 始终包含所有课页，即使在搜索中也是如此。选择打印可以通过浏览器另存为 PDF。HTML 内嵌截图、字幕和笔记，原视频另存。讲义是阅读版，刷新或关闭编辑器前请先导出。
 
 ## 哪些情况要调整
 
@@ -43,4 +62,4 @@ node build.js
 node --test
 ```
 
-[测试和工作原理](docs/development.md) · [MIT 许可证](LICENSE)
+[测试和工作原理](docs/development.md) · [代码许可 MIT](LICENSE) · [插画说明](docs/ARTWORK.md)

@@ -1,35 +1,63 @@
 <!doctype html>
 <!--
 @@license@@
+@@credits@@
 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f5f2fb">
+<meta name="description" content="把网课录像与字幕整理成可搜索的讲义。Turn local lectures and captions into searchable slide notes. Works offline.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SlideSnips · 课页">
+<meta property="og:description" content="搜一句字幕，跳回那一页。标记重点、记笔记，导出一份可以离线翻阅的讲义。">
+<meta property="og:url" content="https://shindaialice.github.io/slidesnips/">
+<meta property="og:image" content="https://shindaialice.github.io/slidesnips/docs/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SlideSnips 教室主题与可搜索的课页列表">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,@@emblem@@">
 <title>SlideSnips · 课页</title>
 <style>@@css@@</style>
 </head>
 <body>
 <header><div class="bar wrap">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 6h21a3 3 0 0 1 3 3v16H4a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3" fill="#a8bcff" transform="rotate(-12 14 15)"/><rect x="5" y="9" width="28" height="21" rx="5" fill="#3656f6"/><path d="m16 14 9 5.5-9 5.5z" fill="white"/></svg>SlideSnips</div>
+  <div class="brand"><img width="41" height="41" src="data:image/svg+xml;base64,@@emblem@@" alt="">SlideSnips</div>
   <div class="spacer"></div>
   <div class="private"><i data-icon="shield"></i><span data-en="Local processing">仅在本机处理</span></div>
+  <button class="plain" id="focus" aria-pressed="false" data-icon="focus"><span data-en="Focus">专注模式</span></button>
   <button class="plain" id="lang" data-icon="globe">EN</button>
   <button class="plain" id="help" data-icon="help"><span data-en="Help">使用说明</span></button>
+  <a id="offline" hidden class="plain" data-icon="download" target="_blank" rel="noopener noreferrer"><span data-en="Download app">下载离线版</span></a>
 </div></header>
 <main class="wrap">
   <section class="heading">
+    <div class="window" aria-hidden="true">
+      <img src="data:image/webp;base64,@@classroom@@" alt="" width="1440" height="810">
+      <svg viewBox="0 0 380 170" class="glints" fill="currentColor">
+        <path d="M170 25q2 14 13 15-11 1-13 15-2-14-13-15 11-1 13-15M147 49q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M88 122q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10"/>
+        <path d="M0 143Q150 194 371 20M89 147Q212 158 300 10" fill="none" stroke="currentColor" opacity=".45"/>
+      </svg>
+    </div>
     <div class="title">
       <div class="row"><h1 id="name"></h1><span id="sample" data-en="Demo">示例</span></div>
       <div class="meta" id="meta"></div>
     </div>
     <div class="actions">
-      <button id="open" data-icon="folder"><span data-en="Open video">打开视频</span></button>
-      <div class="menu"><button class="primary" id="save" data-icon="download" aria-expanded="false"><span data-en="Export">导出讲义</span><i data-icon="down"></i></button>
+      <button class="primary" id="open" data-icon="folder"><span data-en="Open video">打开视频</span></button>
+      <div class="menu"><button id="save" data-icon="download" aria-controls="options" aria-expanded="false"><span data-en="Export">导出讲义</span><i data-icon="down"></i></button>
         <div id="options" hidden>
           <button id="html" data-icon="file"><span data-en="Offline HTML">离线 HTML 讲义</span></button>
           <button id="print" data-icon="print"><span data-en="Print / Save PDF">打印 / 另存 PDF</span></button>
+        </div>
+      </div>
+      <div class="menu"><button id="project" class="plain" data-icon="archive" aria-controls="projectOptions" aria-expanded="false"><span data-en="Project">编辑进度</span><i data-icon="down"></i></button>
+        <div id="projectOptions" hidden>
+          <button id="saveProject" data-icon="save"><span data-en="Save project">保存进度</span></button>
+          <button id="loadProject" data-icon="folder"><span data-en="Open project">打开进度</span></button>
         </div>
       </div>
     </div>
@@ -39,18 +67,34 @@
       <section class="panel player">
         <div class="screen" id="screen">
           <video id="movie" playsinline preload="auto" src="data:video/webm;base64,@@video@@"></video>
+          <div id="detached" hidden>
+            <img id="poster" alt="">
+            <button id="linkMovie" data-icon="link"><span data-en="Link original video">关联原视频</span></button>
+          </div>
           <div id="mask" hidden></div>
           <div id="cropTip" hidden data-en="Drag over the slide area">拖动鼠标框选课件区域</div>
         </div>
         <div class="controls">
-          <button class="icon" id="play"></button><time id="current">00:00</time>
-          <input type="range" min="0" max="1" step="0.01" value="0" id="seek" aria-label="播放进度 / Seek">
-          <time id="end">00:00</time><button class="icon" id="mute"></button><button id="full" class="icon" data-icon="full" aria-label="全屏 / Full screen"></button>
+          <button class="icon" id="previous" data-icon="previous"></button>
+          <button class="icon" id="play"></button>
+          <button class="icon" id="next" data-icon="next"></button>
+          <time id="current">00:00</time>
+          <div class="scrub">
+            <input type="range" min="0" max="1" step="0.01" value="0" id="seek" aria-label="播放进度 / Seek">
+            <div id="ticks" aria-hidden="true"></div>
+          </div>
+          <time id="end">00:00</time>
+          <select id="rate" aria-label="播放速度 / Playback speed">
+            <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option><option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+          </select>
+          <button class="icon" id="mute"></button><button id="full" class="icon" data-icon="full" aria-label="全屏 / Full screen"></button>
         </div>
       </section>
       <section class="panel settings">
         <div class="row">
-          <h2 data-en="Slide detection">提取设置</h2>
+          <i data-icon="settings"></i><h2 data-en="Slide detection">提取设置</h2>
           <div class="spacer"></div>
           <button class="plain small" id="crop" data-icon="crop"><span data-en="Crop area">框选区域</span></button>
           <button class="plain small" id="reset" hidden data-en="Reset">重置</button>
@@ -65,35 +109,49 @@
           <button class="primary" id="scan" data-icon="scan"><span data-en="Extract slides">提取课页</span></button>
         </div>
         <div class="progress" hidden><progress max="100" value="0"></progress><span id="status" role="status"></span><button class="plain small" id="cancel" data-en="Cancel">取消</button></div>
+        <div class="subbar">
+          <button class="plain small" id="subs" data-icon="captions"><span data-en="Load captions">导入字幕</span></button>
+          <span id="subName"></span><button class="icon" data-icon="close" id="remove" aria-label="移除字幕 / Remove captions"></button>
+        </div>
       </section>
-      <div class="subbar">
-        <button class="plain small" id="subs" data-icon="captions"><span data-en="Load captions">导入字幕</span></button>
-        <span id="subName"></span><button class="icon" data-icon="close" id="remove" aria-label="移除字幕 / Remove captions"></button>
-      </div>
     </div>
     <section class="panel book">
       <div class="bookhead">
         <div class="row">
-          <h2 data-en="Slides">课页</h2><span id="count">0</span>
+          <i data-icon="book"></i><h2 data-en="Slides">课页</h2><span id="count" role="status">0</span>
           <div class="spacer"></div>
+          <button id="undo" class="plain small" hidden data-icon="undo"><span data-en="Undo">撤销</span></button>
           <button class="plain small" id="snap" data-icon="plus"><span data-en="Capture frame">截取当前帧</span></button>
         </div>
-        <div class="search"><i data-icon="search"></i><input type="search" id="search" autocomplete="off"></div>
+        <div class="filters">
+          <div class="search"><i data-icon="search"></i><input type="search" id="search" autocomplete="off" aria-keyshortcuts="/"><kbd>/</kbd></div>
+          <button class="small" id="starred" data-icon="star" aria-pressed="false"><span data-en="Starred">重点</span></button>
+        </div>
       </div>
-      <div id="list"></div>
+      <div id="list" tabindex="0" role="region" aria-label="课页列表 / Slide list"></div>
     </section>
   </div>
-  <footer><span data-en="Drop a video and optional SRT, VTT or Bilibili captions anywhere.">可直接拖入本地视频和 SRT、VTT 或 B 站 BCC 字幕</span><button id="demo" class="plain small" data-en="Reload demo">重新体验示例</button></footer>
+  <footer>
+    <span data-en="Drop a video and optional SRT, VTT or Bilibili captions anywhere.">可直接拖入本地视频和 SRT、VTT 或 B 站 BCC 字幕</span>
+    <div class="footlinks">
+      <button id="demo" class="plain small" data-en="Reload demo">重新体验示例</button>
+      <a id="repo" hidden class="plain small" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
 </main>
 <input hidden type="file" id="files" multiple accept="video/*,.srt,.vtt,.bcc,.json">
 <input hidden type="file" id="captions" accept=".srt,.vtt,.bcc,.json">
-<dialog id="guide">
-  <div class="row"><h2 data-en="Using SlideSnips">使用说明</h2><div class="spacer"></div><button class="icon" data-icon="close" id="exit" aria-label="关闭 / Close"></button></div>
+<input hidden type="file" id="projectFile" accept=".json">
+<input hidden type="file" id="original" accept="video/*">
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="row"><h2 id="guide-title" data-en="Using SlideSnips">使用说明</h2><div class="spacer"></div><button class="icon" data-icon="close" id="exit" aria-label="关闭 / Close"></button></div>
   <ol>
     <li data-en="Open a local video, or drop it together with a UTF-8 SRT, VTT or Bilibili BCC/JSON file. No transcription or OCR is performed.">打开本地视频，也可把视频和 UTF-8 编码的 SRT、VTT 或 B 站 BCC/JSON 字幕一起拖入。工具不会识别语音或图片里的文字。</li>
     <li data-en="Crop to exclude the presenter. Lower the threshold for small changes. Raise it if too many pages appear. Reduce the sampling interval for fast slides. Extract to apply the settings.">框选课件可避开讲师和弹幕。漏页就调低阈值，重复页多就调高。快速翻页请缩短采样间隔。点击提取课页应用设置。</li>
-    <li data-en="Click a caption to seek. Capture the current frame to add a page. Each page menu lets you add notes, replace its image or merge it into the previous page, keeping the text.">点字幕回到原话。漏页时暂停并截取当前帧。每页可加笔记、换成当前画面或并入上一页，合并时保留文字。</li>
-    <li data-en="Save before leaving. Offline HTML includes pictures, notes and captions. Reopen the source video in the handout for playback. Print all slides to PDF via the print dialog.">离开前请导出。HTML 内含截图、笔记和字幕，重选原视频可回放。打印时可选择另存为 PDF。导出始终包含全部课页。</li>
+    <li data-en="Click a caption to seek. Capture a frame, replace an image or merge a slide into its predecessor. Undo the last of these changes before making your next edit.">点字幕回到原话。每页可加笔记、换成当前画面或并入上一页。手动截取、替换和合并都能在下一次编辑前撤销。</li>
+    <li data-en="Star slides for revision. Use the arrows beside Play to move between visible slides. The left and right arrow keys also work outside text fields. Press / to search.">点星标记重点。播放键两侧的箭头可以在筛选结果中翻页。也可以在非输入状态下按左右方向键翻页，按 / 搜索。</li>
+    <li data-en="Choose Project → Save project to keep editing later. Open the .slidesnips.json file here to restore your slides. Link the original recording to play or recapture frames.">在「编辑进度」中保存 .slidesnips.json 文件。下次打开进度即可继续整理。播放、重新提取或截图时，需先关联原视频。</li>
+    <li data-en="Export before leaving. The handout keeps all slides, captions, stars and notes. Link the original video for playback. Printing always includes every slide.">关闭前请导出。讲义包含全部课页、字幕、重点标记和笔记，关联原视频可回放。打印始终包含全部课页。</li>
   </ol>
 </dialog>
 <div id="drop" hidden data-en="Drop your video or captions">松开以载入视频或字幕</div>

@@ -4,6 +4,15 @@ const video = $('movie')
 const demoURL = video.src
 let demoCaptions = false
 const icons = {
+  undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
+  previous:'M6 5v14M19 5 9 12l10 7z', next:'M18 5v14M5 5l10 7-10 7z',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  star:'m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z',
+  focus:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  archive:'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
+  save:'M4 3h12l5 5v13H3V3zM7 3v6h9V3M8 21v-7h8v7',
+  link:'M8 11l-3 3a4 4 0 0 0 6 6l3-3m2-4 3-3a4 4 0 0 0-6-6l-3 3m-2 9 8-8',
   play:'M6 4v16l14-8z', pause:'M7 4v16M17 4v16',
   mute:'M11 4 5 9H2v6h3l6 5zM16 9l6 6M16 15l6-6',
   volume:'M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 5q7 7 0 14',
@@ -32,10 +41,24 @@ function icon(name) {
 document.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)))
 const labels = [...document.querySelectorAll('[data-en]')]
 labels.forEach(el=>el.dataset.zh = el.textContent)
-let en = !navigator.language.startsWith('zh')
+const language = new URLSearchParams(location.search).get('lang')
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  $('repo').href = 'https://github.com/ShindaiAlice/slidesnips'
+  $('offline').href = $('repo').href + '/releases/latest/download/SlideSnips.html'
+  $('repo').hidden = $('offline').hidden = false
+}
+let en = language === 'en' || (language !== 'zh' && !navigator.language.startsWith('zh'))
 const tr = (zh,eng) => en ? eng : zh
 let pages = [], cues = [], fileName = '', subName = '', dirty = false, busy = false
 let region = null, cropping = false, abort, sourceURL, toastTimer
+let detached = null, onlyStarred = false, visible = []
+let previousEdit = null
+const position = () => detached ? detached.position : video.currentTime
+function recording() {
+  if (detached) return detached.video
+  return {name:fileName, duration:Number.isFinite(video.duration) ? video.duration : 0,
+    width:video.videoWidth, height:video.videoHeight}
+}
 const title = () => fileName ? fileName.replace(/\.[^.]+$/, '') : tr('色彩的语言','The language of color')
 function notice(msg) {
   clearTimeout(toastTimer)
@@ -45,10 +68,23 @@ function notice(msg) {
 }
 function setLanguage() {
   document.documentElement.lang = tr('zh-CN','en')
+  document.title = tr('SlideSnips · 课页','SlideSnips · Lecture notes')
   labels.forEach(el=>el.textContent = el.dataset[tr('zh','en')])
   $('lang').lastChild.textContent = tr('EN','中文')
   $('search').placeholder = tr('搜索字幕或笔记','Search captions or notes')
   $('search').ariaLabel = $('search').placeholder
+  for (const [id, label] of Object.entries({
+    previous:tr('上一页','Previous slide'),next:tr('下一页','Next slide'),
+    focus:tr('专注模式','Focus mode'),help:tr('使用说明','Help'),
+    offline:tr('下载离线版','Download app'),
+    rate:tr('播放速度','Playback speed'),project:tr('编辑进度','Project'),
+    undo:tr('撤销上一次课页操作','Undo last slide edit'),
+    starred:tr('只看重点','Show starred slides'),list:tr('课页列表','Slide list'),
+    full:tr('全屏','Full screen'),remove:tr('移除字幕','Remove captions')
+  })) {
+    $(id).ariaLabel = label
+    if (id !== 'list') $(id).title = label
+  }
   if (demoCaptions) {
     loadDemoCaptions()
     $('search').value = ''
@@ -72,16 +108,25 @@ function fill(el) {
   el.style.setProperty('--value', (el.value - el.min) * 100 / (el.max - el.min) + '%')
 }
 function updateTime() {
-  const t = video.currentTime
+  const t = position()
   $('current').textContent = stamp(t)
   $('seek').value = t
   fill($('seek'))
   const i = pages.findLastIndex(p=>p.start <= t)
+  const nav = neighbors(visible,i)
+  $('previous').disabled = busy || nav.previous == null
+  $('next').disabled = busy || nav.next == null
+  if (detached && pages.length) {
+    const slide = pages[Math.max(0,i)]
+    if ($('poster').getAttribute('src') !== slide.src) $('poster').src = slide.src
+  }
   const active = $('list').querySelector('.active')
   const next = $('page'+i)
   if (active !== next) {
     active?.classList.remove('active')
+    active?.removeAttribute('aria-current')
     next?.classList.add('active')
+    next?.setAttribute('aria-current','true')
     if (next && !video.paused && !$('list').matches(':hover,:focus-within') && !$('search').value) {
       const y = next.getBoundingClientRect().top - $('list').getBoundingClientRect().top
       if (y < 0 || y+next.offsetHeight > $('list').clientHeight) $('list').scrollTop += y
@@ -89,11 +134,35 @@ function updateTime() {
   }
 }
 function jump(t) {
-  video.currentTime = t
+  if (detached) detached.position = Math.min(t,detached.video.duration)
+  else video.currentTime = t
   updateTime()
 }
+function navigate(direction) {
+  if (busy || cropping) return
+  const current = pages.findLastIndex(p=>p.start <= position())
+  const to = neighbors(visible,current)[direction]
+  if (to == null) return
+  jump(pages[to].start)
+  revealSlide(to)
+}
+function revealSlide(index = pages.findLastIndex(p=>p.start <= position())) {
+  const list = $('list'), row = $('page'+index)
+  if (!row) return
+  const y = row.getBoundingClientRect().top-list.getBoundingClientRect().top
+  if (y < 0 || y+row.offsetHeight > list.clientHeight) list.scrollTop += y-10
+}
+$('previous').onclick = ()=>navigate('previous')
+$('next').onclick = ()=>navigate('next')
+$('rate').onchange = ()=>{
+  video.defaultPlaybackRate = video.playbackRate = Number($('rate').value)
+}
+$('focus').onclick = ()=>{
+  const value = document.body.classList.toggle('focused')
+  $('focus').setAttribute('aria-pressed',String(value))
+}
 function togglePlay() {
-  if (cropping) return
+  if (cropping || detached) return
   if (video.paused) video.play().catch(()=>notice(tr('无法播放该视频','Cannot play video')))
   else video.pause()
 }
@@ -123,29 +192,79 @@ function make(tag, cls, text) {
   if (text !== undefined) el.textContent = text
   return el
 }
+
+// A shallow snapshot shares the JPEG strings and preserves the exact page
+// boundaries. Invalidate it on note or star edits so Undo cannot discard them.
+function rememberEdit(index) {
+  previousEdit = {pages:pages.map(page=>({...page})),index}
+  $('undo').hidden = false
+}
+function forgetEdit() {
+  previousEdit = null
+  $('undo').hidden = true
+}
+$('undo').onclick = ()=>{
+  if (!previousEdit || busy) return
+  const {pages:before,index} = previousEdit
+  pages = before
+  dirty = true
+  forgetEdit()
+  render()
+  revealSlide(index)
+  notice(tr('已撤销上一次课页操作','Last slide edit undone'))
+}
 function render() {
   $('sample').hidden = !!fileName
   $('name').textContent = title()
-  const duration = Number.isFinite(video.duration) ? video.duration : 0
-  $('meta').textContent = [stamp(duration), video.videoWidth+' × '+video.videoHeight,
+  $('name').title = title()
+  const {duration,width,height} = recording()
+  $('meta').textContent = [stamp(duration), width+' × '+height,
     cues.length + tr(' 条字幕',' captions')].join('   ·   ')
   $('end').textContent = stamp(duration)
   $('seek').max = duration || 1
   $('subName').textContent = subName || tr('可选，支持 SRT / VTT / BCC','Optional SRT / VTT / BCC')
   $('remove').hidden = !subName
   $('save').disabled = !pages.length || busy
+  $('saveProject').disabled = !pages.length || busy
+  $('starred').setAttribute('aria-pressed',String(onlyStarred))
+  $('detached').hidden = !detached
+  video.hidden = !!detached
+  if (!detached) $('poster').removeAttribute('src')
+  const ticks = document.createDocumentFragment()
+  if (duration && pages.length <= 80) {
+    for (const page of pages) {
+      if (page.start <= 0 || page.start >= duration) continue
+      const tick = make('i')
+      tick.style.left = (page.start/duration*100)+'%'
+      ticks.append(tick)
+    }
+  }
+  $('ticks').replaceChildren(ticks)
   const q = $('search').value.trim().toLowerCase()
   const groups = groupCues(pages, cues)
   const result = document.createDocumentFragment()
+  visible = []
   pages.forEach((p,i)=>{
+    if (onlyStarred && !p.starred) return
     const lines = groups[i]
     if (q && ![p.note,stamp(p.start),...lines.map(c=>c.text)].some(s=>s.toLowerCase().includes(q))) return
+    visible.push(i)
     result.append(pageRow(p,i,lines,q))
   })
   const count = result.childElementCount
-  $('count').textContent = q ? count+' / '+pages.length : count
-  if (!count) result.append(make('p','empty',pages.length ? tr('没有匹配的课页','No matches') :
-    tr('点击「提取课页」自动识别换页，或手动截取当前帧。','Extract slides automatically or capture a frame.')))
+  $('count').textContent = q || onlyStarred ? count+' / '+pages.length : count
+  if (!count) {
+    let message = tr('没有匹配的课页','No matches')
+    if (!pages.length) message = tr('点击「提取课页」自动识别换页，或手动截取当前帧。','Extract slides automatically or capture a frame.')
+    else if (onlyStarred && !pages.some(p=>p.starred)) message = tr('还没有重点页。点课页上的星标，稍后集中复习。','Star a slide to find it here for review.')
+    const empty = make('div','empty',message)
+    if (pages.length) {
+      const reset = make('button','small',tr('查看全部课页','Show all slides'))
+      reset.onclick = clearSearch
+      empty.append(reset)
+    }
+    result.append(empty)
+  }
   $('list').replaceChildren(result)
   updateTime()
 }
@@ -186,25 +305,44 @@ function pageRow(p,i,lines,q) {
     tools.append(btn)
     return btn
   }
+  const star = tool('star',tr('标记重点','Star slide'),()=>{
+    forgetEdit()
+    p.starred = !p.starred
+    dirty = true
+    star.setAttribute('aria-pressed',String(p.starred))
+    if (onlyStarred) {
+      const index = visible.indexOf(i)
+      render()
+      const buttons = $('list').querySelectorAll('.star')
+      const target = buttons[Math.min(index,buttons.length-1)] || $('starred')
+      target.focus()
+    }
+  })
+  star.setAttribute('aria-pressed',String(!!p.starred))
   const pen = tool('note',tr('编辑笔记','Edit note'),()=>{
     note.hidden = !note.hidden
     if (!note.hidden) note.focus()
   })
   note.oninput = ()=>{
+    forgetEdit()
     p.note = note.value
     dirty = true
     pen.classList.toggle('hasnote',!!p.note)
   }
   pen.classList.toggle('hasnote',!!p.note)
-  tool('replace',tr('用当前帧替换图片，时间不变','Replace image with current frame, keeping time'),()=>{
+  const replace = tool('replace',tr('用当前帧替换图片，时间不变','Replace image with current frame, keeping time'),()=>{
     if (!canCapture()) return
-    p.src = imageFrom(video,region)
+    const src = imageFrom(video,region)
+    rememberEdit(i)
+    p.src = src
     p.at = video.currentTime
     img.src = p.src
     dirty = true
     notice(tr('已替换本页图片','Image replaced'))
   })
+  replace.disabled = !!detached
   if (i) tool('merge',tr('并入上一页，保留文字','Merge into previous slide, keeping text'),()=>{
+    rememberEdit(i)
     mergePage(pages,i)
     dirty = true
     render()
@@ -212,8 +350,14 @@ function pageRow(p,i,lines,q) {
   row.append(thumb,detail)
   return row
 }
-$('search').oninput = render
+$('starred').onclick = ()=>{
+  onlyStarred = !onlyStarred
+  $('list').scrollTop = 0
+  render()
+}
+$('search').oninput = ()=>{ $('list').scrollTop = 0; render() }
 function canCapture() {
+  if (detached) { notice(tr('请先关联原视频','Link the original video first')); return false }
   if (!busy && !cropping && !video.seeking && video.readyState >= 2) return true
   notice(tr('请完成框选并等待视频就绪','Finish cropping and wait for the video to load'))
   return false
@@ -221,10 +365,11 @@ function canCapture() {
 $('snap').onclick = ()=>{
   if (!canCapture()) return
   video.pause()
-  putPage(pages,video.currentTime,imageFrom(video,region))
+  const src = imageFrom(video,region)
+  rememberEdit(pages.findLastIndex(p=>p.start <= video.currentTime))
+  putPage(pages,video.currentTime,src)
   dirty = true
-  $('search').value = ''
-  render()
+  clearSearch()
   $('list').querySelector('.active')?.scrollIntoView({block:'nearest'})
   notice(tr('已截取当前帧','Frame captured'))
 }

@@ -59,6 +59,7 @@ function mergePage(pages, index) {
   const prev = pages[index - 1], current = pages[index]
   if (!prev || !current) return
   prev.note = [prev.note, current.note].filter(Boolean).join('\n')
+  if (current.starred) prev.starred = true
   pages.splice(index, 1)
 }
 
@@ -116,6 +117,14 @@ async function refineCut(before, after, sample) {
   return hi
 }
 
+// Navigate the current results without changing the order of the source slides.
+function neighbors(visible, current) {
+  return {
+    previous: visible.findLast(i => i < current),
+    next: visible.find(i => i > current)
+  }
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = {readCues, stamp, groupCues, mergePage, putPage, findPages, refineCut}
+  module.exports = {readCues, stamp, groupCues, mergePage, putPage, findPages, refineCut, neighbors}
 }

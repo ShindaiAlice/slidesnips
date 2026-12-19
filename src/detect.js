@@ -9,8 +9,8 @@ function bounds() {
 }
 function drawRegion(r = region) {
   const mask = $('mask')
-  mask.hidden = !r
-  if (!r) return
+  mask.hidden = !r || !!detached
+  if (mask.hidden) return
   const {x,y,w,h} = bounds()
   Object.assign(mask.style, {
     left:(x+r.x*w)+'px', top:(y+r.y*h)+'px', width:r.w*w+'px', height:r.h*h+'px'
