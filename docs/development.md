@@ -16,8 +16,8 @@ The build inlines the scripts, CSS, license and illustration notices, WebP heade
 | `src/core.js` | Plain-text caption parsing, slide detection, time refinement, grouping and edits |
 | `src/project.js` | Validation of saved projects and recording metadata |
 | `src/detect.js` | Cropping, seeking in a second video element, sampling, cancellation and JPEG capture |
-| `src/view.js` | Player controls, results, language selection and notes |
-| `src/reader.js` | Standalone HTML handout and print styles |
+| `src/view.js` | Player controls, slide and caption tracking, search, languages and notes |
+| `src/reader.js` | Standalone HTML handout, playback highlights and print styles |
 | `src/app.js` | File selection, state transitions and export |
 
 The scanner resizes the chosen area to 96 × 54. A sampled pixel counts as changed when at least one RGB channel moves by 48 or more. The threshold is the fraction of changed pixels relative to the current slide's first sample. A look-ahead skips some flashes and intermediate frames. Gradual edits below the threshold keep the latest frame. Similar slides revisited later can become separate pages.
@@ -44,6 +44,6 @@ node scripts/project.cjs
 
 The default channel is `msedge` on Windows or `chrome` elsewhere. Override it with the `BROWSER_CHANNEL` environment variable. The check exercises imports, seeking, editing, invalid files, a real HTML download, filtered reading, print visibility and linking the original recording.
 
-The second check saves a project through the UI, closes the original tab, edits without the source, relinks the recording and downloads a handout. It also covers filtered navigation, undo, malformed projects, saved playback speed, starred notes and the bundled demo. Pass a downloaded standalone HTML file as the argument to test a release build.
+The second check saves a project through the UI, closes the original tab, edits without the source, relinks the recording and downloads a handout. It also covers filtered navigation, locating the current caption with a detached video, undo, malformed projects, saved playback speed, starred notes and the bundled demo. Pass a downloaded standalone HTML file as the argument to test a release build.
 
 For manual verification, open `index.html` from disk, search for **background** in English or **背景** in Chinese and click the matching caption. The third slide begins at 12 s and the line begins at 15 s. With the default settings, the original sample produces five slides and ten captions. Print preview should include all five slides even when the search box contains a query.

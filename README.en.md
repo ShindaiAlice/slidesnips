@@ -1,6 +1,6 @@
 # SlideSnips
 
-[Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [34-second walkthrough (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/SlideSnips-demo.mp4) · [Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.en.slidesnips.json) · [简体中文](README.md)
+[Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [37-second walkthrough (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/SlideSnips-demo.mp4) · [Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color.en.slidesnips.json) · [简体中文](README.md)
 
 **Remember the sentence but forgot the slide?** Drop in a lecture recording and its captions. Search for a phrase, see the slide and jump to the moment it was said. Save a searchable handout that works offline.
 
@@ -11,6 +11,7 @@
 1. [Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) in desktop Edge or Chrome. For offline use, download [SlideSnips.html](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) or open [index.html](index.html) from the repo.
 2. The built-in silent clip is 30 seconds long. Search for **background** and click the second line of slide 3 to jump to **00:15**. Click **EN** in the header if the interface is in Chinese.
 3. Star the slide and click the pencil to add a note. **Starred** shows just the slides you marked. **Focus** hides the illustration.
+4. Click **3 / 5** beside the playback controls to return to the current slide and its most recent caption. Playback highlights each caption as it starts. If the current slide is hidden, clicking the page number clears the filters.
 
 ## Save your work
 
@@ -24,7 +25,7 @@ Choose **Project → Open project** or drop the saved file into the editor. You 
 
 Save manually and check the download before closing the tab. All outputs include every slide, even while filtering. The video stays separate. Check filenames and lesson contents before sharing a project.
 
-[Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.en.slidesnips.json) · [Sample handout](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color-handout.en.html) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
+[Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color.en.slidesnips.json) · [Sample handout](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color-handout.en.html) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
 
 ## Review faster
 

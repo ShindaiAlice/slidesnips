@@ -1,6 +1,6 @@
 # SlideSnips · 课页
 
-[在线试用](https://shindaialice.github.io/slidesnips/?lang=zh) · [下载离线版](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [34 秒操作演示](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/SlideSnips-demo.mp4) · [示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.slidesnips.json) · [English](README.en.md)
+[在线试用](https://shindaialice.github.io/slidesnips/?lang=zh) · [下载离线版](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [37 秒操作演示](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/SlideSnips-demo.mp4) · [示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color.slidesnips.json) · [English](README.en.md)
 
 **记得老师说过一句话，忘了在哪一页？** 把本地录像和字幕拖进 SlideSnips，搜原话、看课件、点回讲解那一秒。导出的图文讲义离线也能搜。
 
@@ -11,20 +11,21 @@
 1. 用桌面版 Edge 或 Chrome 打开[在线编辑器](https://shindaialice.github.io/slidesnips/?lang=zh)。如需离线使用，下载 [SlideSnips.html](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) 后双击打开。也可以直接打开源码根目录的 [index.html](index.html)。
 2. 内置示例是 30 秒的无声录屏。搜 **背景**，会找到第 3 页。点第二句字幕，播放器跳到 **00:15**。界面若为英文，可点右上角的「中文」切换。
 3. 点这页的星标和铅笔，加一条笔记。点 **重点** 只看标过星的课页，或点页头的 **专注模式** 收起插画。
+4. 点击播放键右边的 **3 / 5**，回到第 3 页正在讲的那句字幕。播放器会标出刚刚开始的字幕。如果筛选隐藏了当前页，点击页码会清除筛选。
 
 ## 保存进度或分享讲义
 
 | 想做什么 | 操作 | 得到的文件 |
 | --- | --- | --- |
 | 下次接着编 | 编辑进度 → 保存进度 | `.slidesnips.json`，包含文件名、课页截图、字幕、笔记、星标、播放位置、倍速和提取设置 |
-| 发给同学阅读 | 导出讲义 → 离线 HTML 讲义 | 可搜索、筛选重点、关联原视频的阅读版 |
+| 发给同学阅读 | 导出讲义 → 离线 HTML 讲义 | 可搜索、筛选重点的阅读版，关联原视频后高亮当前时间戳 |
 | 纸上复习 | 导出讲义 → 打印 / 另存 PDF | 按顺序排版的全部课页、字幕、星标和笔记 |
 
 下次打开 **编辑进度 → 打开进度**，或拖入上次保存的文件，便能继续改笔记、合并课页和导出。进度和讲义都不含原视频。回放、截帧或重新提取需要点 **关联原视频**，也可以把进度文件和录像一起拖入编辑器。编辑器会核对分辨率和时长，同规格的录像仍需自行核对内容。内置示例可直接恢复播放。
 
 保存和导出均包含所有课页，即使正在搜索或只看重点。**关闭网页前请手动保存并确认下载成功**。进度文件含课程内容和原文件名，分享时请检查截图、字幕和笔记。
 
-[下载可编辑的示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color.slidesnips.json) · [下载示例讲义](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.2.0/color-handout.html) · [示例录像](demo/colors.webm) · [示例字幕](demo/colors.srt)
+[下载可编辑的示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color.slidesnips.json) · [下载示例讲义](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color-handout.html) · [示例录像](demo/colors.webm) · [示例字幕](demo/colors.srt)
 
 ## 快速复习
 

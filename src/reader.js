@@ -37,6 +37,22 @@ function setupReader() {
     }
   }
   id('attach').onclick = () => id('source').click()
+  const timeline = [...document.querySelectorAll('[data-t]')].sort((a,b)=>a.dataset.t-b.dataset.t)
+  let active
+  function highlight() {
+    let lo = 0, hi = timeline.length
+    while (lo < hi) {
+      const mid = Math.floor((lo+hi)/2)
+      if (+timeline[mid].dataset.t <= player.currentTime) lo = mid+1
+      else hi = mid
+    }
+    const next = fileURL && !player.hidden ? timeline[lo-1] : null
+    if (next === active) return
+    active?.removeAttribute('aria-current')
+    next?.setAttribute('aria-current','time')
+    active = next
+  }
+  player.ontimeupdate = player.onseeked = highlight
   id('source').onchange = e => {
     const file = e.target.files[0]
     if (!file) return
@@ -50,6 +66,7 @@ function setupReader() {
     player.hidden = true
     if (fileURL) URL.revokeObjectURL(fileURL)
     fileURL = null
+    highlight()
     alert(document.documentElement.lang === 'en' ? 'Cannot play this file.' : '无法播放这个文件。')
   }
   document.onclick = e => {
@@ -94,9 +111,30 @@ header button{margin-left:auto}
 img{display:block;width:100%;max-height:69vh;object-fit:contain;border-radius:9px}
 p{margin:12px 0}p button{flex:none}
 section{white-space:pre-wrap;border-left:3px solid #dba451;background:#fffaef;padding:10px 14px;margin:16px 0}
+@media screen{
+  body{background:linear-gradient(133deg,#fff8e6 2%,#faf6ff 29%,#f1edfc 30%,#ede9fb 72%,#e4e7f8 73%) fixed}
+  .top strong::before{content:"▶";display:inline-block;font:15px/28px "Segoe UI",sans-serif;width:28px;
+    text-align:center;border-radius:8px;background:#6647a3;color:white;margin-right:9px;vertical-align:3px}
+  #matches{color:#235f66;background:#dff3ee;padding:3px 13px;border-radius:22px;font-variant-numeric:tabular-nums}
+  aside{border-radius:14px;padding:10px;background:#fffefbfa;border:1px solid #d9d1ed;box-shadow:0 5px 17px #48315d0e}
+  article{background:#fffefb;padding-left:36px;position:relative;border:1px solid #d6cbea;
+    box-shadow:0 3px 0 -1px #fff,0 5px 0 -1px #baa9d9,0 12px 20px #3929550c}
+  article::before{content:"";position:absolute;top:12px;bottom:12px;left:-6px;width:20px;
+    background:linear-gradient(transparent 15px,#a291b7 15px,#faf5ff 17px,#9888aa 20px,transparent 21px) left center/16px 36px repeat-y,
+      radial-gradient(circle at 16px 18px,#765a9f 4px,transparent 4.5px) left center/100% 36px repeat-y}
+  article:has([aria-current]){border-color:#9e85cd}
+  header b{background:linear-gradient(transparent 61%,#ffdfa4 61%,#ffdfa4 86%,transparent 86%)}
+  header{padding-bottom:10px;border-bottom:1px dashed #ded5ee}
+  p button{color:#21636a;background:#e4f5f1;border-color:#bfdfd9}
+  article p{padding-bottom:8px;border-bottom:1px solid #e8e1f4;margin:10px 0}
+  article p:last-child{border-bottom:none;margin-bottom:0}
+  button[aria-current]{background:#6946a6;color:white;border-color:#6946a6}
+  section{border-radius:3px 9px 9px 3px;background:repeating-linear-gradient(#fff7df 0 26px,#f2e4ba 27px);line-height:27px;background-position:0 7px}
+}
 @media(max-width:580px){
   nav{gap:6px;flex-wrap:wrap}nav input{flex-basis:100%;width:100%}nav button{flex:auto}
-  article{padding:12px 10px}header{gap:7px;font-size:13px}
+  article{padding:12px 10px 12px 19px}header{gap:7px;font-size:13px}
+  article::before{left:-9px;transform:scaleX(.8)}
   button,p{font-size:14px}p button{font-size:12px;padding:4px 6px}
   .top{padding-top:16px}
 }

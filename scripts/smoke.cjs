@@ -69,6 +69,13 @@ async function main() {
     await r.waitForFunction(()=>document.querySelector('video').readyState>=2)
     await r.click('p button[data-t="15"]')
     assert.equal(await r.locator('video').evaluate(v=>v.currentTime),15)
+    await r.waitForSelector('p button[data-t="15"][aria-current=time]')
+    await r.fill('#filter','')
+    await r.click('p button[data-t="12"]')
+    await r.waitForSelector('p button[data-t="12"][aria-current=time]')
+    assert.equal(await r.locator('button[aria-current=time]').count(),1)
+    await r.fill('#filter','背景')
+    assert.equal(await r.locator('article:visible').count(),1)
     await r.emulateMedia({media:'print'})
     assert.equal(await r.locator('article:visible').count(),5)
     await p.setInputFiles('#captions',{name:'file.bcc',mimeType:'application/json',

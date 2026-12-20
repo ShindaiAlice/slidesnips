@@ -107,6 +107,24 @@ function updatePlayer() {
 function fill(el) {
   el.style.setProperty('--value', (el.value - el.min) * 100 / (el.max - el.min) + '%')
 }
+// Keep references only for the rendered rows. A caption is current from its
+// start until the next caption or slide, including after a backwards seek.
+const rowCues = new WeakMap()
+let currentCue
+function highlightCue(row,t) {
+  const cues = rowCues.get(row) || []
+  let lo = 0, hi = cues.length
+  while (lo < hi) {
+    const mid = Math.floor((lo+hi)/2)
+    if (cues[mid].t <= t) lo = mid+1
+    else hi = mid
+  }
+  const target = cues[lo-1]?.button
+  if (target === currentCue) return
+  currentCue?.removeAttribute('aria-current')
+  target?.setAttribute('aria-current','time')
+  currentCue = target
+}
 function updateTime() {
   const t = position()
   $('current').textContent = stamp(t)
@@ -122,6 +140,16 @@ function updateTime() {
   }
   const active = $('list').querySelector('.active')
   const next = $('page'+i)
+  highlightCue(next,t)
+  const locate = $('locate')
+  locate.hidden = !pages.length
+  locate.disabled = busy || i < 0
+  const label = next ? tr('定位当前页','Find current slide') :
+    i < 0 ? tr('尚未到达第一页','Before the first slide') :
+    tr('清除筛选并定位当前页','Clear filters and find current slide')
+  const number = (i < 0 ? '–' : i+1)+' / '+pages.length
+  if ($('slideNumber').textContent !== number) $('slideNumber').textContent = number
+  locate.ariaLabel = locate.title = label+' · '+number
   if (active !== next) {
     active?.classList.remove('active')
     active?.removeAttribute('aria-current')
@@ -154,6 +182,14 @@ function revealSlide(index = pages.findLastIndex(p=>p.start <= position())) {
 }
 $('previous').onclick = ()=>navigate('previous')
 $('next').onclick = ()=>navigate('next')
+$('locate').onclick = ()=>{
+  if (!$('list').querySelector('.active')) clearSearch()
+  const target = currentCue || $('list').querySelector('.active .thumb')
+  if (target) {
+    target.focus({preventScroll:true})
+    target.scrollIntoView({block:'nearest'})
+  }
+}
 $('rate').onchange = ()=>{
   video.defaultPlaybackRate = video.playbackRate = Number($('rate').value)
 }
@@ -284,10 +320,15 @@ function pageRow(p,i,lines,q) {
   time.onclick = thumb.onclick
   tools.append(time,make('div','spacer'))
   detail.append(tools)
+  const buttons = []
+  rowCues.set(row,buttons)
   for (const {t,text} of lines) {
-    const btn = make('button','cue',text)
+    const btn = make('button','cue')
+    const line = make('span','',text)
+    btn.append(line)
+    buttons.push({t,button:btn})
     const pos = text.toLowerCase().indexOf(q)
-    if (q && pos>=0) btn.replaceChildren(text.slice(0,pos),make('mark','',text.slice(pos,pos+q.length)),text.slice(pos+q.length))
+    if (q && pos>=0) line.replaceChildren(text.slice(0,pos),make('mark','',text.slice(pos,pos+q.length)),text.slice(pos+q.length))
     btn.title = stamp(t)
     btn.onclick = ()=>jump(t)
     detail.append(btn)

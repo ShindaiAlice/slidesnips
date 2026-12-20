@@ -37,9 +37,13 @@
   <section class="heading">
     <div class="window" aria-hidden="true">
       <img src="data:image/webp;base64,@@classroom@@" alt="" width="1440" height="810">
-      <svg viewBox="0 0 380 170" class="glints" fill="currentColor">
-        <path d="M170 25q2 14 13 15-11 1-13 15-2-14-13-15 11-1 13-15M147 49q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M88 122q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10"/>
-        <path d="M0 143Q150 194 371 20M89 147Q212 158 300 10" fill="none" stroke="currentColor" opacity=".45"/>
+      <svg viewBox="0 0 380 200" class="glints" fill="currentColor">
+        <path d="M170 25q2 14 13 15-11 1-13 15-2-14-13-15 11-1 13-15M147 49q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M85 142q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10"/>
+        <path d="M-22 102Q138 227 309 20M12 125Q62 225 291 85" fill="none" stroke="currentColor" opacity=".55"/>
+        <g fill="#9981cc">
+          <path d="M36 72q-17-25 11-25-10 5-11 25M97 84q22-6 28 13-21 5-28-13M189 166q29-4 24-28-14 4-24 28" opacity=".52"/>
+          <path d="M53 90q16-5 24 13-25-4-24-13M130 145q-18 10-24-3 16-6 24 3" fill="#f6a67f" opacity=".64"/>
+        </g>
       </svg>
     </div>
     <div class="title">
@@ -78,6 +82,7 @@
           <button class="icon" id="previous" data-icon="previous"></button>
           <button class="icon" id="play"></button>
           <button class="icon" id="next" data-icon="next"></button>
+          <button id="locate" data-icon="book" aria-controls="list" hidden><span id="slideNumber"></span></button>
           <time id="current">00:00</time>
           <div class="scrub">
             <input type="range" min="0" max="1" step="0.01" value="0" id="seek" aria-label="播放进度 / Seek">
@@ -149,7 +154,7 @@
     <li data-en="Open a local video, or drop it together with a UTF-8 SRT, VTT or Bilibili BCC/JSON file. No transcription or OCR is performed.">打开本地视频，也可把视频和 UTF-8 编码的 SRT、VTT 或 B 站 BCC/JSON 字幕一起拖入。工具不会识别语音或图片里的文字。</li>
     <li data-en="Crop to exclude the presenter. Lower the threshold for small changes. Raise it if too many pages appear. Reduce the sampling interval for fast slides. Extract to apply the settings.">框选课件可避开讲师和弹幕。漏页就调低阈值，重复页多就调高。快速翻页请缩短采样间隔。点击提取课页应用设置。</li>
     <li data-en="Click a caption to seek. Capture a frame, replace an image or merge a slide into its predecessor. Undo the last of these changes before making your next edit.">点字幕回到原话。每页可加笔记、换成当前画面或并入上一页。手动截取、替换和合并都能在下一次编辑前撤销。</li>
-    <li data-en="Star slides for revision. Use the arrows beside Play to move between visible slides. The left and right arrow keys also work outside text fields. Press / to search.">点星标记重点。播放键两侧的箭头可以在筛选结果中翻页。也可以在非输入状态下按左右方向键翻页，按 / 搜索。</li>
+    <li data-en="Star slides for revision. Use the arrows beside Play or the arrow keys outside text fields to move between visible slides. Press / to search. Select the page number to find the current slide and caption. If the slide is hidden, this clears the filters.">点星标记重点，按 / 搜索。播放键两侧的箭头可以在筛选结果中翻页，也可以在非输入状态下按左右方向键翻页。点播放器上的页码可定位当前课页和字幕。若该页已被筛掉，会清除筛选。</li>
     <li data-en="Choose Project → Save project to keep editing later. Open the .slidesnips.json file here to restore your slides. Link the original recording to play or recapture frames.">在「编辑进度」中保存 .slidesnips.json 文件。下次打开进度即可继续整理。播放、重新提取或截图时，需先关联原视频。</li>
     <li data-en="Export before leaving. The handout keeps all slides, captions, stars and notes. Link the original video for playback. Printing always includes every slide.">关闭前请导出。讲义包含全部课页、字幕、重点标记和笔记，关联原视频可回放。打印始终包含全部课页。</li>
   </ol>
