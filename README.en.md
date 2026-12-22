@@ -1,6 +1,6 @@
 # SlideSnips
 
-[Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [37-second walkthrough (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/SlideSnips-demo.mp4) · [Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color.en.slidesnips.json) · [简体中文](README.md)
+[Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [43-second walkthrough (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/SlideSnips-demo.mp4) · [Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color.en.slidesnips.json) · [简体中文](README.md)
 
 **Remember the sentence but forgot the slide?** Drop in a lecture recording and its captions. Search for a phrase, see the slide and jump to the moment it was said. Save a searchable handout that works offline.
 
@@ -13,19 +13,26 @@
 3. Star the slide and click the pencil to add a note. **Starred** shows just the slides you marked. **Focus** hides the illustration.
 4. Click **3 / 5** beside the playback controls to return to the current slide and its most recent caption. Playback highlights each caption as it starts. If the current slide is hidden, clicking the page number clears the filters.
 
+## Bring slides into a Markdown notebook
+
+Try [the full example](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-markdown.en.zip) or [just the starred slide](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-selected.en.zip). Unzip the folder and copy it into your vault or open `notes.md` in a Markdown viewer. Keep the `images` folder beside it.
+
+Search for a phrase or turn on the star filter. The Export menu offers both **Markdown ZIP · All** and the number of slides currently shown. A filtered ZIP preserves the original slide numbers and includes every caption on those slides. The video, search terms and editing settings stay out of the archive.
+
 ## Save your work
 
 | Goal | Action | File |
 | --- | --- | --- |
 | Keep editing later | Project → Save project | A `.slidesnips.json` file with filenames, images, captions, notes, stars, playback position, speed and detection settings |
 | Share a handout | Export → Offline HTML | A standalone reader with search, starred slides and optional playback |
+| Use a Markdown notebook | Export → Markdown ZIP | A folder with `notes.md`, relative JPEG links, timestamps, notes and stars |
 | Print a copy | Export → Print / Save PDF | Every slide with captions, notes and stars |
 
 Choose **Project → Open project** or drop the saved file into the editor. You can edit notes, merge slides and export without the recording. To play, capture or scan again, choose **Link original video**. You can also drop a project and its video together. The editor checks duration and resolution. Different recordings can share both, so check the content. The bundled demo reconnects automatically.
 
-Save manually and check the download before closing the tab. All outputs include every slide, even while filtering. The video stays separate. Check filenames and lesson contents before sharing a project.
+Save manually and check the download before closing the tab. Projects, HTML and print always include all slides. The video stays separate. Check filenames and lesson contents before sharing a project.
 
-[Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color.en.slidesnips.json) · [Sample handout](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.3.0/color-handout.en.html) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
+[Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color.en.slidesnips.json) · [Sample handout](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-handout.en.html) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
 
 ## Review faster
 

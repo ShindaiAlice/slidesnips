@@ -6,7 +6,7 @@ const files = {
   emblem: fs.readFileSync('assets/mark.svg').toString('base64'),
   classroom: fs.readFileSync('assets/classroom.webp').toString('base64'),
   css: read('src/style.css'),
-  js: ['core','project','reader','view','detect','app'].map(name => read('src/' + name + '.js')).join('\n'),
+  js: ['core','project','reader','markdown','view','detect','app'].map(name => read('src/' + name + '.js')).join('\n'),
   video: fs.readFileSync('demo/colors.webm').toString('base64'),
   srt: read('demo/colors.srt'),
   english: read('demo/colors.en.srt')

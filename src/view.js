@@ -288,6 +288,10 @@ function render() {
     result.append(pageRow(p,i,lines,q))
   })
   const count = result.childElementCount
+  $('selection').hidden = !q && !onlyStarred
+  $('selection').disabled = !count
+  $('selection').querySelector('span').textContent = tr('Markdown ZIP · 仅 '+count+' 页','Markdown ZIP · '+count+' shown')
+  $('selection').title = tr('仅导出筛选课页的 Markdown 和截图','Markdown and images for filtered slides only')
   $('count').textContent = q || onlyStarred ? count+' / '+pages.length : count
   if (!count) {
     let message = tr('没有匹配的课页','No matches')

@@ -65,6 +65,8 @@ main{isolation:isolate}
 .menu>div button{width:100%;justify-content:flex-start;border:none;color:#443060;background:transparent}
 .menu>div button:hover{background:var(--tint)}
 .menu>div svg{color:var(--accent)}
+#selection{background:var(--tint);color:var(--strong)}
+#selection:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .focused{background:#efedf7}.focused::before{display:none}
 .focused .window{display:none}
 .focused .heading{flex-direction:row;justify-content:space-between;align-items:center;min-height:0;padding:18px 0}

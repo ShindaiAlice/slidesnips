@@ -55,6 +55,8 @@
       <div class="menu"><button id="save" data-icon="download" aria-controls="options" aria-expanded="false"><span data-en="Export">导出讲义</span><i data-icon="down"></i></button>
         <div id="options" hidden>
           <button id="html" data-icon="file"><span data-en="Offline HTML">离线 HTML 讲义</span></button>
+          <button id="markdown" data-icon="archive"><span data-en="Markdown ZIP · All">Markdown ZIP · 全部</span></button>
+          <button id="selection" data-icon="archive" hidden><span></span></button>
           <button id="print" data-icon="print"><span data-en="Print / Save PDF">打印 / 另存 PDF</span></button>
         </div>
       </div>
@@ -156,7 +158,7 @@
     <li data-en="Click a caption to seek. Capture a frame, replace an image or merge a slide into its predecessor. Undo the last of these changes before making your next edit.">点字幕回到原话。每页可加笔记、换成当前画面或并入上一页。手动截取、替换和合并都能在下一次编辑前撤销。</li>
     <li data-en="Star slides for revision. Use the arrows beside Play or the arrow keys outside text fields to move between visible slides. Press / to search. Select the page number to find the current slide and caption. If the slide is hidden, this clears the filters.">点星标记重点，按 / 搜索。播放键两侧的箭头可以在筛选结果中翻页，也可以在非输入状态下按左右方向键翻页。点播放器上的页码可定位当前课页和字幕。若该页已被筛掉，会清除筛选。</li>
     <li data-en="Choose Project → Save project to keep editing later. Open the .slidesnips.json file here to restore your slides. Link the original recording to play or recapture frames.">在「编辑进度」中保存 .slidesnips.json 文件。下次打开进度即可继续整理。播放、重新提取或截图时，需先关联原视频。</li>
-    <li data-en="Export before leaving. The handout keeps all slides, captions, stars and notes. Link the original video for playback. Printing always includes every slide.">关闭前请导出。讲义包含全部课页、字幕、重点标记和笔记，关联原视频可回放。打印始终包含全部课页。</li>
+      <li data-en="Export before leaving. HTML and print include all slides. Markdown ZIP keeps the images next to notes.md. Search or star slides to export just the filtered pages with all their captions.">关闭前请保存。HTML 和打印包含全部课页。Markdown ZIP 把笔记和截图放在同一文件夹。搜索或筛选重点后，可只打包筛选出的课页和这些页的全部字幕。</li>
   </ol>
 </dialog>
 <div id="drop" hidden data-en="Drop your video or captions">松开以载入视频或字幕</div>

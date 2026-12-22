@@ -274,12 +274,26 @@ document.addEventListener('keydown',e=>{
 })
 function download(content,type,filename) {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}))
+  const blob = content instanceof Blob ? content : new Blob([content],{type:type+';charset=utf-8'})
+  link.href = URL.createObjectURL(blob)
   link.download = filename
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),60000)
 }
 $('html').onclick = ()=>download(handout(title(),pages,cues,en),'text/html',title()+' - SlideSnips.html')
+function exportNotes(indices) {
+  if (busy || !indices.length) return
+  try {
+    const {blob,filename}=Notes.archive(title(),pages,cues,en,indices)
+    download(blob,'application/zip',filename)
+    notice(tr('已打包 '+indices.length+' 页。解压后请将 notes.md 和 images 放在一起。',
+      'Packed '+indices.length+(indices.length===1?' slide.':' slides.')+' Keep notes.md and images together after unzipping.'))
+  } catch {
+    notice(tr('打包失败。请检查截图，或筛选较少的课页后重试。','ZIP failed. Check the images or try a smaller selection.'))
+  }
+}
+$('markdown').onclick = ()=>exportNotes(pages.map((p,i)=>i))
+$('selection').onclick = ()=>exportNotes(visible)
 $('saveProject').onclick = ()=>{
   const data = {format:'SlideSnips',version:1,video:recording(),position:position(),
     rate:+$('rate').value,step:+$('step').value,threshold:+$('threshold').value,crop:region,

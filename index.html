@@ -120,6 +120,8 @@ main{isolation:isolate}
 .menu>div button{width:100%;justify-content:flex-start;border:none;color:#443060;background:transparent}
 .menu>div button:hover{background:var(--tint)}
 .menu>div svg{color:var(--accent)}
+#selection{background:var(--tint);color:var(--strong)}
+#selection:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .focused{background:#efedf7}.focused::before{display:none}
 .focused .window{display:none}
 .focused .heading{flex-direction:row;justify-content:space-between;align-items:center;min-height:0;padding:18px 0}
@@ -456,6 +458,8 @@ li::marker{color:var(--accent);font-weight:700}
       <div class="menu"><button id="save" data-icon="download" aria-controls="options" aria-expanded="false"><span data-en="Export">导出讲义</span><i data-icon="down"></i></button>
         <div id="options" hidden>
           <button id="html" data-icon="file"><span data-en="Offline HTML">离线 HTML 讲义</span></button>
+          <button id="markdown" data-icon="archive"><span data-en="Markdown ZIP · All">Markdown ZIP · 全部</span></button>
+          <button id="selection" data-icon="archive" hidden><span></span></button>
           <button id="print" data-icon="print"><span data-en="Print / Save PDF">打印 / 另存 PDF</span></button>
         </div>
       </div>
@@ -557,7 +561,7 @@ li::marker{color:var(--accent);font-weight:700}
     <li data-en="Click a caption to seek. Capture a frame, replace an image or merge a slide into its predecessor. Undo the last of these changes before making your next edit.">点字幕回到原话。每页可加笔记、换成当前画面或并入上一页。手动截取、替换和合并都能在下一次编辑前撤销。</li>
     <li data-en="Star slides for revision. Use the arrows beside Play or the arrow keys outside text fields to move between visible slides. Press / to search. Select the page number to find the current slide and caption. If the slide is hidden, this clears the filters.">点星标记重点，按 / 搜索。播放键两侧的箭头可以在筛选结果中翻页，也可以在非输入状态下按左右方向键翻页。点播放器上的页码可定位当前课页和字幕。若该页已被筛掉，会清除筛选。</li>
     <li data-en="Choose Project → Save project to keep editing later. Open the .slidesnips.json file here to restore your slides. Link the original recording to play or recapture frames.">在「编辑进度」中保存 .slidesnips.json 文件。下次打开进度即可继续整理。播放、重新提取或截图时，需先关联原视频。</li>
-    <li data-en="Export before leaving. The handout keeps all slides, captions, stars and notes. Link the original video for playback. Printing always includes every slide.">关闭前请导出。讲义包含全部课页、字幕、重点标记和笔记，关联原视频可回放。打印始终包含全部课页。</li>
+      <li data-en="Export before leaving. HTML and print include all slides. Markdown ZIP keeps the images next to notes.md. Search or star slides to export just the filtered pages with all their captions.">关闭前请保存。HTML 和打印包含全部课页。Markdown ZIP 把笔记和截图放在同一文件夹。搜索或筛选重点后，可只打包筛选出的课页和这些页的全部字幕。</li>
   </ol>
 </dialog>
 <div id="drop" hidden data-en="Drop your video or captions">松开以载入视频或字幕</div>
@@ -998,6 +1002,107 @@ ${groups[i].map(c=>`<p>${at(c.t)} ${escapeText(c.text)}</p>`).join('\n')}
 }
 
 'use strict'
+
+// ZIP uses stored entries. Recompressing JPEGs would add cost for little gain.
+const Notes = (() => {
+  const bytes = str => new TextEncoder().encode(str)
+  const table=Uint32Array.from({length:256},(_,i)=>{
+    for (let j=0;j<8;j++) i=(i>>>1)^((i&1)?0xedb88320:0)
+    return i
+  })
+  function crc32(data) {
+    let c=0xffffffff
+    for (const v of data) c=(c>>>8)^table[(c^v)&255]
+    return (c^0xffffffff)>>>0
+  }
+  function zip(files) {
+    const contents=[],directory=[]
+    let offset=0, size=0
+    for (const [key,value] of Object.entries(files)) {
+      const data=typeof value==='string'?bytes(value):value, name=bytes(key)
+      if(offset+data.length+name.length+30>0xffffffff||name.length>65535) throw Error('ZIP too large')
+      const checksum=crc32(data), local=new Uint8Array(30), entry=new Uint8Array(46)
+      const h=new DataView(local.buffer), d=new DataView(entry.buffer)
+      h.setUint32(0,0x04034b50,true)
+      h.setUint16(4,20,true); h.setUint16(6,0x800,true)
+      h.setUint16(12,33,true) // 1980-01-01
+      h.setUint32(14,checksum,true)
+      h.setUint32(18,data.length,true); h.setUint32(22,data.length,true)
+      h.setUint16(26,name.length,true)
+      d.setUint32(0,0x02014b50,true); d.setUint16(4,20,true)
+      entry.set(local.subarray(4),6)
+      d.setUint32(42,offset,true)
+      contents.push(local,name,data)
+      directory.push(entry,name)
+      offset+=local.length+name.length+data.length
+      size+=entry.length+name.length
+    }
+    if(directory.length/2>65535 || offset+size>0xffffffff) throw Error('ZIP too large')
+    const end=new Uint8Array(22), e=new DataView(end.buffer)
+    e.setUint32(0,0x06054b50,true)
+    e.setUint16(8,directory.length/2,true); e.setUint16(10,directory.length/2,true)
+    e.setUint32(12,size,true);e.setUint32(16,offset,true)
+    return new Blob([...contents,...directory,end],{type:'application/zip'})
+  }
+
+  function plain(value) {
+    // Keep caption and note text literal, including image syntax, wiki
+    // embeds, HTML tags, block delimiters and Markdown links.
+    return value.replace(/\r\n?/g,'\n').replace(/\0/g,'')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/[\\`*_[\]{}|~^#$!]|[%=](?=[%=])/g,'\\$&')
+      .replace(/^([ \t]*)([-+])(?=[-\s+]|$)/gm,'$1\\$2')
+      .replace(/^([ \t]*\d+)([.)])(?=\s)/gm,'$1\\$2')
+  }
+  function jpeg(source) {
+    const prefix='data:image/jpeg;base64,'
+    if (!source.startsWith(prefix+'/9j/')) throw Error('Expected JPEG')
+    const binary=atob(source.slice(prefix.length))
+    const bytes=new Uint8Array(binary.length)
+    for(let j=0;j<bytes.length;j++)bytes[j]=binary.charCodeAt(j)
+    return bytes
+  }
+  function archive(title,pages,cues,en,indices=pages.map((p,i)=>i)) {
+    if(!indices.length) throw Error('No slides')
+    const lang=(zh,english)=>en?english:zh
+    const core=typeof module!=='undefined'?require('./core.js'):{groupCues,stamp}
+    // Group against the original timeline before choosing pages. Otherwise
+    // captions on an omitted slide would leak into the previous selection.
+    const groups=core.groupCues(pages,cues)
+    const slug=Array.from(title.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')).slice(0,48).join('')
+    const root='SlideSnips-'+(slug||'notes')+(indices.length<pages.length?'-selection':'')
+    const files={},format=core.stamp
+    const lines=['# '+plain(title.replace(/[\r\n]+/g,' ')),'']
+    let last=-1
+    for (const i of indices) {
+      if (!Number.isSafeInteger(i)||i<=last||i>=pages.length) throw Error('Invalid slide order')
+      last=i
+      const page=pages[i],number=String(i+1).padStart(3,'0')
+      const name='images/slide-'+number+'.jpg',label=lang('第 '+(i+1)+' 页','Slide '+(i+1))
+      files[root+'/'+name]=jpeg(page.src)
+      lines.push('## '+label+' · '+format(page.start)+(page.starred?' ★':''),'',
+        '!['+label+']('+name+')','')
+      if(page.note?.trim()) {
+        lines.push('**'+lang('笔记','Notes')+'**','')
+        for(const row of plain(page.note).split('\n'))lines.push('> '+row+'  ')
+        lines.push('')
+      }
+      if(groups[i].length){
+        lines.push('**'+lang('字幕','Captions')+'**','')
+        for(const {t,text} of groups[i]){
+          lines.push('- `'+format(t)+'` '+plain(text).replace(/\n/g,'  \n  '))
+        }
+        lines.push('')
+      }
+    }
+    files[root+'/notes.md']=lines.join('\n')
+    return {blob:zip(files),filename:root+'.zip'}
+  }
+  return {archive,plain}
+})()
+if (typeof module!=='undefined') module.exports=Notes
+
+'use strict'
 const $ = id => document.getElementById(id)
 const video = $('movie')
 const demoURL = video.src
@@ -1287,6 +1392,10 @@ function render() {
     result.append(pageRow(p,i,lines,q))
   })
   const count = result.childElementCount
+  $('selection').hidden = !q && !onlyStarred
+  $('selection').disabled = !count
+  $('selection').querySelector('span').textContent = tr('Markdown ZIP · 仅 '+count+' 页','Markdown ZIP · '+count+' shown')
+  $('selection').title = tr('仅导出筛选课页的 Markdown 和截图','Markdown and images for filtered slides only')
   $('count').textContent = q || onlyStarred ? count+' / '+pages.length : count
   if (!count) {
     let message = tr('没有匹配的课页','No matches')
@@ -1868,12 +1977,26 @@ document.addEventListener('keydown',e=>{
 })
 function download(content,type,filename) {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}))
+  const blob = content instanceof Blob ? content : new Blob([content],{type:type+';charset=utf-8'})
+  link.href = URL.createObjectURL(blob)
   link.download = filename
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),60000)
 }
 $('html').onclick = ()=>download(handout(title(),pages,cues,en),'text/html',title()+' - SlideSnips.html')
+function exportNotes(indices) {
+  if (busy || !indices.length) return
+  try {
+    const {blob,filename}=Notes.archive(title(),pages,cues,en,indices)
+    download(blob,'application/zip',filename)
+    notice(tr('已打包 '+indices.length+' 页。解压后请将 notes.md 和 images 放在一起。',
+      'Packed '+indices.length+(indices.length===1?' slide.':' slides.')+' Keep notes.md and images together after unzipping.'))
+  } catch {
+    notice(tr('打包失败。请检查截图，或筛选较少的课页后重试。','ZIP failed. Check the images or try a smaller selection.'))
+  }
+}
+$('markdown').onclick = ()=>exportNotes(pages.map((p,i)=>i))
+$('selection').onclick = ()=>exportNotes(visible)
 $('saveProject').onclick = ()=>{
   const data = {format:'SlideSnips',version:1,video:recording(),position:position(),
     rate:+$('rate').value,step:+$('step').value,threshold:+$('threshold').value,crop:region,
