@@ -57,6 +57,7 @@
           <button id="html" data-icon="file"><span data-en="Offline HTML">离线 HTML 讲义</span></button>
           <button id="markdown" data-icon="archive"><span data-en="Markdown ZIP · All">Markdown ZIP · 全部</span></button>
           <button id="selection" data-icon="archive" hidden><span></span></button>
+          <button id="srt" data-icon="captions" hidden><span data-en="Captions · SRT">全课字幕 · SRT</span></button>
           <button id="print" data-icon="print"><span data-en="Print / Save PDF">打印 / 另存 PDF</span></button>
         </div>
       </div>
@@ -118,6 +119,7 @@
         <div class="progress" hidden><progress max="100" value="0"></progress><span id="status" role="status"></span><button class="plain small" id="cancel" data-en="Cancel">取消</button></div>
         <div class="subbar">
           <button class="plain small" id="subs" data-icon="captions"><span data-en="Load captions">导入字幕</span></button>
+          <button class="small" id="proofread" data-icon="note" aria-haspopup="dialog" hidden><span data-en="Edit captions">校对字幕</span></button>
           <span id="subName"></span><button class="icon" data-icon="close" id="remove" aria-label="移除字幕 / Remove captions"></button>
         </div>
       </section>
@@ -150,10 +152,44 @@
 <input hidden type="file" id="captions" accept=".srt,.vtt,.bcc,.json">
 <input hidden type="file" id="projectFile" accept=".json">
 <input hidden type="file" id="original" accept="video/*">
+<dialog id="captionPanel" aria-labelledby="proof-title">
+  <div class="row"><h2 id="proof-title" data-en="Edit captions">校对字幕</h2><div class="spacer"></div>
+    <button class="icon" id="closeCaptions" aria-label="取消 / Cancel" data-icon="close"></button>
+  </div>
+  <div class="proof-nav">
+    <button class="icon" data-icon="previous" id="prevCue" aria-label="上一句 / Previous caption"></button>
+    <label><span data-en="Line">第</span> <input type="number" min="1" id="cueIndex"> <span id="cueCount"></span></label>
+    <button class="icon" data-icon="next" id="nextCue" aria-label="下一句 / Next caption"></button>
+    <span id="cueTime"></span>
+  </div>
+  <label class="proof-label"><span data-en="Caption text">字幕原文</span>
+    <textarea rows="3" id="cueText" autofocus></textarea>
+  </label>
+  <div class="offset-panel">
+    <label for="offset" class="proof-label" data-en="Shift every caption (seconds)">整轨偏移（秒）</label>
+    <div class="offset-controls">
+      <button id="earlier" aria-label="−0.5 秒 / −0.5 seconds">−0.5</button>
+      <input type="number" step="0.001" value="0" id="offset" aria-describedby="offsetHint">
+      <button id="later" aria-label="+0.5 秒 / +0.5 seconds">+0.5</button>
+      <button id="zero" class="plain small" data-en="Reset">归零</button>
+    </div>
+    <p id="offsetHint" data-en="Negative moves captions earlier. Positive moves them later.">负数提前，正数延后。调整会影响全部字幕。</p>
+    <button id="syncCue" class="small" data-icon="link"><span data-en="Match this line to playhead">本句对齐到播放位置</span><span id="syncTime"></span></button>
+  </div>
+  <p id="proofSummary" role="status"></p>
+  <label id="skipLabel" hidden><input type="checkbox" id="allowSkip"> <span data-en="Omit lines that end before or at zero">跳过结束时间不晚于零秒的字幕</span></label>
+  <p id="estimate" hidden data-en="This project has missing end times. SRT uses the next start or up to 3 seconds.">旧进度缺少部分结束时间。导出 SRT 时估算至下一句，最长 3 秒。</p>
+  <div class="proof-actions">
+    <button id="draftSrt" data-icon="download"><span data-en="Save SRT">下载 SRT</span></button>
+    <button class="primary" id="applyTrack" data-en="Apply edits">应用校正</button>
+  </div>
+  <p class="proof-hint" data-en="Save SRT exports the draft. Apply edits updates your slides.">可直接下载校正稿。点「应用校正」才会更新课页。</p>
+</dialog>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="row"><h2 id="guide-title" data-en="Using SlideSnips">使用说明</h2><div class="spacer"></div><button class="icon" data-icon="close" id="exit" aria-label="关闭 / Close"></button></div>
   <ol>
     <li data-en="Open a local video, or drop it together with a UTF-8 SRT, VTT or Bilibili BCC/JSON file. No transcription or OCR is performed.">打开本地视频，也可把视频和 UTF-8 编码的 SRT、VTT 或 B 站 BCC/JSON 字幕一起拖入。工具不会识别语音或图片里的文字。</li>
+    <li data-en="Pause on a phrase, open Edit captions, pick the matching line and sync it to the playhead. This shifts the whole track.">在一句话开头暂停，点「校对字幕」选中对应句子，再点「本句对齐到播放位置」即可移动整条字幕轨。</li>
     <li data-en="Crop to exclude the presenter. Lower the threshold for small changes. Raise it if too many pages appear. Reduce the sampling interval for fast slides. Extract to apply the settings.">框选课件可避开讲师和弹幕。漏页就调低阈值，重复页多就调高。快速翻页请缩短采样间隔。点击提取课页应用设置。</li>
     <li data-en="Click a caption to seek. Capture a frame, replace an image or merge a slide into its predecessor. Undo the last of these changes before making your next edit.">点字幕回到原话。每页可加笔记、换成当前画面或并入上一页。手动截取、替换和合并都能在下一次编辑前撤销。</li>
     <li data-en="Star slides for revision. Use the arrows beside Play or the arrow keys outside text fields to move between visible slides. Press / to search. Select the page number to find the current slide and caption. If the slide is hidden, this clears the filters.">点星标记重点，按 / 搜索。播放键两侧的箭头可以在筛选结果中翻页，也可以在非输入状态下按左右方向键翻页。点播放器上的页码可定位当前课页和字幕。若该页已被筛掉，会清除筛选。</li>

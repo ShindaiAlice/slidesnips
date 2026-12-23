@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id)
 const video = $('movie')
 const demoURL = video.src
 let demoCaptions = false
+let trackChanged = false
 const icons = {
   undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   previous:'M6 5v14M19 5 9 12l10 7z', next:'M18 5v14M5 5l10 7-10 7z',
@@ -78,7 +79,7 @@ function setLanguage() {
     focus:tr('专注模式','Focus mode'),help:tr('使用说明','Help'),
     offline:tr('下载离线版','Download app'),
     rate:tr('播放速度','Playback speed'),project:tr('编辑进度','Project'),
-    undo:tr('撤销上一次课页操作','Undo last slide edit'),
+    undo:tr('撤销上一次课页或字幕操作','Undo last slide or caption edit'),
     starred:tr('只看重点','Show starred slides'),list:tr('课页列表','Slide list'),
     full:tr('全屏','Full screen'),remove:tr('移除字幕','Remove captions')
   })) {
@@ -241,6 +242,19 @@ function forgetEdit() {
 }
 $('undo').onclick = ()=>{
   if (!previousEdit || busy) return
+  if (previousEdit.track) {
+    const track=previousEdit.track
+    cues=track.cues
+    subName=track.subName
+    demoCaptions=track.demoCaptions
+    if(demoCaptions)loadDemoCaptions()
+    dirty=trackChanged=true
+    forgetEdit()
+    render()
+    revealSlide()
+    notice(tr('已撤销上一次字幕操作','Last caption edit undone'))
+    return
+  }
   const {pages:before,index} = previousEdit
   pages = before
   dirty = true
@@ -260,6 +274,7 @@ function render() {
   $('seek').max = duration || 1
   $('subName').textContent = subName || tr('可选，支持 SRT / VTT / BCC','Optional SRT / VTT / BCC')
   $('remove').hidden = !subName
+  $('proofread').hidden = $('srt').hidden = !cues.length
   $('save').disabled = !pages.length || busy
   $('saveProject').disabled = !pages.length || busy
   $('starred').setAttribute('aria-pressed',String(onlyStarred))

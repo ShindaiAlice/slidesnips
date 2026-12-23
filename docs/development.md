@@ -29,7 +29,7 @@ Slide start times and representative frame times are separate. Replacing a pictu
 
 ## Editable projects
 
-The version 1 JSON document has `format: "SlideSnips"` and `version: 1`. Its `video` record contains a base filename, dimensions and duration in seconds. An empty filename denotes the bundled WebM. `pages` contains JPEG data URLs, start and frame times, notes and optional stars. `cues` contains timestamps and plain text. The remaining fields store the caption filename, playback position and rate, sampling interval, change threshold and normalized crop rectangle.
+The version 1 JSON document has `format: "SlideSnips"` and `version: 1`. Its `video` record contains a base filename, dimensions and duration in seconds. An empty filename denotes the bundled WebM. `pages` contains JPEG data URLs, start and frame times, notes and optional stars. `cues` contains start times (`t`), optional end times (`end`) in seconds and plain `text`. Older v1 files without `end` still load. The remaining fields store the caption filename, playback position and rate, sampling interval, change threshold and normalized crop rectangle.
 
 When loading a project the editor validates the record, reconstructs allowed fields and decodes each JPEG before adopting it. It never opens a path from the JSON. A recording must match the resolution and duration within 250 ms. This is a compatibility check and does not establish identity. Undo history, search state, object URLs and source video bytes stay out of the project.
 
@@ -42,6 +42,7 @@ npm install --no-save --package-lock=false playwright-core
 node scripts/smoke.cjs
 node scripts/project.cjs
 node scripts/markdown.cjs
+node scripts/captions.cjs
 ```
 
 The default channel is `msedge` on Windows or `chrome` elsewhere. Override it with the `BROWSER_CHANNEL` environment variable. The check exercises imports, seeking, editing, invalid files, a real HTML download, filtered reading, print visibility and linking the original recording.
@@ -51,3 +52,5 @@ The second check saves a project through the UI, closes the original tab, edits 
 The Markdown check downloads full and filtered archives in both languages, exercises the empty-result state and checks menu placement down to 320 pixels. An optional output directory keeps the examples and screenshots. Caption grouping always uses the full timeline before filtering, so skipped slides keep their captions out of the selection.
 
 For manual verification, open `index.html` from disk, search for **background** in English or **背景** in Chinese and click the matching caption. The third slide begins at 12 s and the line begins at 15 s. With the default settings, the original sample produces five slides and ten captions. Print preview should include all five slides even when the search box contains a query.
+
+The caption check imports and saves SRT data offline, tests timing correction, cross-slide moves and cancellation, then reopens both current and older v1 records. Supply an optional output directory followed by the path to a downloaded HTML file to test the release build.

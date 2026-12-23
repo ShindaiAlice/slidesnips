@@ -2,7 +2,7 @@
 
 function setBusy(value) {
   busy = value
-  for (const id of ['open','demo','remove','subs','project','linkMovie','starred','undo']) $(id).disabled = value
+  for (const id of ['open','demo','remove','subs','proofread','project','linkMovie','starred','undo']) $(id).disabled = value
   for (const id of ['scan','crop','reset','threshold','step','snap','play','mute','full','rate']) {
     $(id).disabled = value || !!detached
   }
@@ -28,8 +28,8 @@ async function runTask(fn) {
 }
 $('cancel').onclick = ()=>abort?.abort()
 function allowReset() {
-  return !dirty || confirm(tr('继续会替换已有课页和笔记。确定继续吗？',
-    'Continue and replace your current slides and notes?'))
+  return !dirty || confirm(tr('当前有未保存的更改，确定继续吗？',
+    'You have unsaved changes. Continue?'))
 }
 window.addEventListener('beforeunload',e=>{
   if (dirty) { e.preventDefault(); e.returnValue = true }
@@ -46,11 +46,11 @@ async function extract(signal) {
   signal.throwIfAborted()
   pages = result
   forgetEdit()
-  dirty = false
+  dirty = trackChanged
   clearSearch()
 }
 $('scan').onclick = ()=>{
-  if (allowReset()) runTask(extract)
+  if (!pages.length || allowReset()) runTask(extract)
 }
 
 async function parseFile(file) {
@@ -127,7 +127,7 @@ async function openProject(file,source) {
     pages = saved.pages
     forgetEdit()
     region = saved.crop
-    demoCaptions = dirty = false
+    demoCaptions = trackChanged = dirty = false
     $('step').value = saved.step
     $('threshold').value = saved.threshold
     $('threshold').oninput()
@@ -174,7 +174,7 @@ async function importFiles(files, demo=false) {
     if (replacing) {
       await switchVideo(source,signal)
       fileName = source?.name || ''
-      dirty = false
+      dirty = trackChanged = false
       pages = []
       forgetEdit()
       region = null
@@ -186,6 +186,10 @@ async function importFiles(files, demo=false) {
         $('rate').value = '1'
         $('rate').onchange()
       }
+    }
+    if (!replacing) {
+      rememberTrack()
+      dirty = trackChanged = true
     }
     cues = nextCues
     subName = sub?.name || ''
@@ -211,7 +215,10 @@ $('original').onchange = e=>{
   if (file) linkRecording(file)
 }
 $('subs').onclick = ()=>$('captions').click()
-$('remove').onclick = ()=>{ demoCaptions=false; cues=[]; subName=''; clearSearch() }
+$('remove').onclick = ()=>{
+  rememberTrack()
+  demoCaptions=false; cues=[]; subName=''; dirty=trackChanged=true; clearSearch()
+}
 $('demo').onclick = ()=>importFiles([],true)
 for (const id of ['files','captions']) {
   $(id).onchange = e=>{
@@ -222,12 +229,13 @@ for (const id of ['files','captions']) {
 }
 window.ondragover = e=>{
   e.preventDefault()
-  if (!busy && e.dataTransfer.types.includes('Files')) $('drop').hidden = false
+  if (!busy && !$('captionPanel').open && e.dataTransfer.types.includes('Files')) $('drop').hidden = false
 }
 window.ondragleave = e=>{ if (!e.relatedTarget) $('drop').hidden = true }
 window.ondrop = e=>{
   e.preventDefault()
   $('drop').hidden = true
+  if ($('captionPanel').open) return
   const files = Array.from(e.dataTransfer.files)
   if (detached && files.length === 1 && files[0].type.startsWith('video/')) return linkRecording(files[0])
   importFiles(files)
@@ -245,6 +253,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('focusin',e=>{ if (!e.target.closest('.menu')) showMenu(null) })
 document.addEventListener('keydown',e=>{
+  if ($('captionPanel').open) return
   if (e.key === 'Escape') {
     const opener = document.querySelector('.menu button[aria-expanded=true]')
     showMenu(null)
@@ -300,7 +309,7 @@ $('saveProject').onclick = ()=>{
     captionName:subName,pages,cues}
   try {
     download(JSON.stringify(data),'application/json',title()+'.slidesnips.json')
-    dirty = false
+    dirty = trackChanged = false
     notice(tr('进度包含截图、字幕和笔记，请另存原视频。','Project includes slides, captions and notes. Keep the recording separately.'))
   } catch {
     notice(tr('无法保存进度，请尝试导出讲义。','Could not save the project. Try exporting a handout.'))

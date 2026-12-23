@@ -9,7 +9,7 @@ const read = file=>readFileSync(resolve(__dirname,'..',file),'utf8')
 
 test('SRT with BOM, CRLF, multiline cues, HTML entities and overlapping speech',()=>{
   assert.deepEqual(readCues('\uFEFF1\r\n00:01:01,005 --> 00:01:05,000\r\n<i>第二</i>\r\n行 &amp; more\r\n\r\n2\r\n00:01:00,100 --> 00:01:02,000\r\nFirst'),[
-    {t:60.1,text:'First'},{t:61.005,text:'第二 行 & more'}
+    {t:60.1,end:62,text:'First'},{t:61.005,end:65,text:'第二 行 & more'}
   ])
 })
 test('VTT identifiers, positioning, speaker and inline timestamps',()=>{
@@ -24,12 +24,12 @@ part-1
 <v Sam>Hi <01:21.522><c.red>there</c>!
 
 00:00:00.000 --> 00:00:01.000
-&lt;first&gt;`),[{t:0,text:'<first>'},{t:80.75,text:'Hi there!'}])
+&lt;first&gt;`),[{t:0,end:1,text:'<first>'},{t:80.75,end:84.03,text:'Hi there!'}])
 })
 test('BCC in JSON sorts by seconds, retaining only complete records',()=>{
   const raw = {body:[{from:3.5,to:4,content:'字'},null,{from:-3,to:1,content:'error'},
     {from:2,to:1,content:'bad'},{from:0,to:1,content:' 第一行 '}]}
-  assert.deepEqual(readCues(JSON.stringify(raw)),[{t:0,text:'第一行'},{t:3.5,text:'字'}])
+  assert.deepEqual(readCues(JSON.stringify(raw)),[{t:0,end:1,text:'第一行'},{t:3.5,end:4,text:'字'}])
 })
 test('malformed input and empty cues do not invent speech',()=>{
   for (const raw of ['{','{}','{"body":1}','bad','00:02 --> 00:01\nwrong','99:99 --> 01:00\ninvalid',

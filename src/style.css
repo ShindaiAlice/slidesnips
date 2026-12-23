@@ -126,6 +126,8 @@ progress{flex:1;accent-color:var(--accent);height:10px;width:50px}
 .subbar{margin:15px -20px -8px;gap:10px;color:var(--quiet);font-size:13px;border-top:1px dashed #d2c9e6;
   padding:7px 20px;background:linear-gradient(90deg,#f3f0fc,#f5faff)}
 .subbar .plain{padding-left:2px}
+.subbar #proofread{padding-inline:10px;background:var(--paper);height:32px;flex-shrink:0}
+.subbar #proofread:hover{background:#efe5ff}
 #subName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .subbar .icon{height:28px;width:28px}
 
@@ -197,6 +199,44 @@ dialog{width:min(530px,92%);border:1px solid #b9a8d7;border-radius:18px;color:va
 dialog .row{position:sticky;top:0;z-index:1;background:linear-gradient(115deg,#fff4cf,#eee6ff);
   margin-inline:-24px;padding:15px 22px;border-bottom:1px dashed #c1afd7}
 dialog::backdrop{background:#23183470;backdrop-filter:blur(4px)}
+#captionPanel{font-size:14px}
+#captionPanel input[type=number]{border:1px solid #bfb2d6;background:white;border-radius:7px;min-height:34px;padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums}
+.proof-nav,.offset-controls,.proof-actions{display:flex;align-items:center;gap:8px}
+.proof-nav{margin:18px 0 14px;flex-wrap:wrap;font-size:13px;color:var(--quiet)}
+.proof-nav .icon{border:1px solid var(--border)}
+#cueIndex{width:72px}
+#cueTime,#syncTime{font:600 13px/1.5 Consolas,monospace;color:var(--teal);font-variant-numeric:tabular-nums}
+#cueTime{margin-left:auto}
+.proof-label{display:block;font-weight:650}
+#cueText{font-size:15px;font-weight:400;line-height:23px;padding:6px 11px}
+.offset-panel{background:#f4f0fd;border:1px solid #e6dbf7;padding:13px 15px;margin-top:15px;border-radius:12px}
+.offset-controls{margin-top:9px}
+.offset-controls button{font-size:14px;padding:0 12px;height:34px}
+#offset{flex:1;width:70px}
+#syncCue{padding-inline:10px;height:36px}
+#offsetHint,.proof-hint{color:var(--quiet);font-size:13px;line-height:1.6;margin:9px 0}
+#proofSummary,#estimate,#skipLabel{font-size:13px;line-height:1.55;overflow-wrap:anywhere;margin-top:10px}
+#proofSummary{color:var(--teal)}
+#skipLabel,#estimate,#proofSummary.warn{color:#855008}
+#skipLabel{display:block}
+#allowSkip{accent-color:var(--accent)}
+.proof-actions{margin-top:15px;justify-content:flex-end}
+.proof-hint{text-align:right;margin-bottom:0}
+@media(max-width:560px){
+  #captionPanel{padding:0 15px 16px}
+  #captionPanel .row{margin-inline:-15px;padding:10px 15px}
+  #cueTime{flex-basis:100%;margin-top:3px}
+  .proof-nav{margin:12px 0}
+  .proof-actions button{font-size:13px;padding:0 10px;flex:1}
+  .offset-panel{padding:10px}
+  .offset-controls{gap:5px}
+  .offset-controls button{font-size:13px;padding:0 8px}
+  #syncCue{width:100%;height:auto;min-height:36px;flex-wrap:wrap;gap:5px;padding:5px}
+  #syncCue svg{display:none}
+  .subbar{flex-wrap:wrap;gap:4px 8px}
+  .subbar #subName{order:3;flex-basis:100%}
+  .subbar .icon{margin-left:auto}
+}
 ol{padding-left:22px;margin-bottom:4px}
 li{margin-top:14px;line-height:1.75}
 li::marker{color:var(--accent);font-weight:700}

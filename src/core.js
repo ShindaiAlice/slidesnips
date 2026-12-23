@@ -9,7 +9,7 @@ function readCues(raw) {
     return body
       .filter(c => Number.isFinite(c?.from) && c.from >= 0 && Number.isFinite(c.to) &&
         c.to > c.from && typeof c.content === 'string' && c.content.trim())
-      .map(c => ({t:c.from, text:c.content.trim()}))
+      .map(c => ({t:c.from, end:c.to, text:c.content.trim()}))
       .sort((a,b) => a.t - b.t)
   }
   const blocks = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/)
@@ -31,7 +31,7 @@ function readCues(raw) {
       .replace(/<\/?(?:c|b|i|u|v|ruby|rt|lang)(?:[.\s][^>]*)?>|<\d[\d:.]+>/gi, '')
       .replace(/&(amp|lt|gt|nbsp);/g, (_, key) => ({amp:'&', lt:'<', gt:'>', nbsp:' '})[key])
       .replace(/\s+/g, ' ').trim()
-    if (text) cues.push({t, text})
+    if (text) cues.push({t, end, text})
   }
   return cues.sort((a,b) => a.t - b.t)
 }

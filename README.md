@@ -1,6 +1,6 @@
 # SlideSnips · 课页
 
-[在线试用](https://shindaialice.github.io/slidesnips/?lang=zh) · [下载离线版](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [43 秒操作演示](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/SlideSnips-demo.mp4) · [示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color.slidesnips.json) · [English](README.en.md)
+[在线试用](https://shindaialice.github.io/slidesnips/?lang=zh) · [下载离线版](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [53 秒操作演示](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/SlideSnips-demo.mp4) · [示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color.slidesnips.json) · [English](README.en.md)
 
 **记得老师说过一句话，忘了在哪一页？** 把本地录像和字幕拖进 SlideSnips，搜原话、看课件、点回讲解那一秒。导出的图文讲义离线也能搜。
 
@@ -13,9 +13,22 @@
 3. 点这页的星标和铅笔，加一条笔记。点 **重点** 只看标过星的课页，或点页头的 **专注模式** 收起插画。
 4. 点击播放键右边的 **3 / 5**，回到第 3 页正在讲的那句字幕。播放器会标出刚刚开始的字幕。如果筛选隐藏了当前页，点击页码会清除筛选。
 
+## 字幕慢了半秒，怎么修
+
+试试[这份晚了半秒的示例字幕](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-delayed.srt)。在内置示例下方点「导入字幕」，选中该文件，再搜「背景」。
+
+1. 点这句字幕，在视频下方选 **校对字幕**。第 6 句中故意留了一个错字，把「影向」改成「影响」。可以用左右按钮换句，也能直接输入字幕序号。
+2. 点 **−0.5** 让所有字幕提前半秒。本句会回到 15.000 秒。如果不知道偏移量，先把视频停在一句话的起点，再进入校对，选中那句并点「本句对齐到播放位置」。
+3. **下载 SRT** 可以先保存校正稿。[对照结果](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-revised.srt)会保留原来的重叠与时长。点 **应用校正** 后，字幕按新时间重新归页。可在下一次编辑前点「撤销」。
+4. 在导出菜单里也能下载 **全课字幕 · SRT**。即使正在搜索或筛选重点，该文件也包含全部字幕。保存进度可以保留校正结果。
+
+偏移作用于整条字幕轨，支持毫秒。开始早于零秒的句子会从零秒开始。完全移到零秒之前的句子需勾选确认才会跳过，晚于片尾的句子会保留。旧进度若没有结束时间，SRT 会按下一句开始时间估算，最长 3 秒。字幕以纯文本保存，样式与位置标签不会保留。
+
+[查看校对界面](docs/captions.png)
+
 ## 把课页放进 Markdown 笔记库
 
-下载[整课笔记](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-markdown.zip)或[仅重点页](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-selected.zip)试读。解压后把整个课程文件夹复制到 Obsidian 库，或用 Markdown 阅读器打开 `notes.md`。让 `images` 文件夹与笔记留在一起，截图就能跟着笔记走。
+下载[整课笔记](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-markdown.zip)或[仅重点页](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-selected.zip)试读。解压后把整个课程文件夹复制到 Obsidian 库，或用 Markdown 阅读器打开 `notes.md`。让 `images` 文件夹与笔记留在一起，截图就能跟着笔记走。
 
 搜索关键词或打开「重点」后，导出菜单里既能选 **Markdown ZIP · 全部**，也能选 **仅当前筛选出的页数**。只导出第 3 页时，会保留原页码、这页所有字幕和笔记。压缩包不含视频、搜索词和编辑设置。
 
@@ -32,7 +45,7 @@
 
 进度、HTML 和打印始终包含所有课页。**关闭网页前请手动保存并确认下载成功**。进度文件含课程内容和原文件名，分享时请检查截图、字幕和笔记。
 
-[下载可编辑的示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color.slidesnips.json) · [下载示例讲义](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-handout.html) · [示例录像](demo/colors.webm) · [示例字幕](demo/colors.srt)
+[下载可编辑的示例进度](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color.slidesnips.json) · [下载示例讲义](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-handout.html) · [示例录像](demo/colors.webm) · [示例字幕](demo/colors.srt)
 
 ## 快速复习
 

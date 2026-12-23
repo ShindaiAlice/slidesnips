@@ -1,6 +1,6 @@
 # SlideSnips
 
-[Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [43-second walkthrough (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/SlideSnips-demo.mp4) · [Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color.en.slidesnips.json) · [简体中文](README.md)
+[Open the editor](https://shindaialice.github.io/slidesnips/?lang=en) · [Download the app](https://github.com/ShindaiAlice/slidesnips/releases/latest/download/SlideSnips.html) · [53-second walkthrough (Chinese)](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/SlideSnips-demo.mp4) · [Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color.en.slidesnips.json) · [简体中文](README.md)
 
 **Remember the sentence but forgot the slide?** Drop in a lecture recording and its captions. Search for a phrase, see the slide and jump to the moment it was said. Save a searchable handout that works offline.
 
@@ -13,9 +13,20 @@
 3. Star the slide and click the pencil to add a note. **Starred** shows just the slides you marked. **Focus** hides the illustration.
 4. Click **3 / 5** beside the playback controls to return to the current slide and its most recent caption. Playback highlights each caption as it starts. If the current slide is hidden, clicking the page number clears the filters.
 
+## Fix a caption delay
+
+Open the demo and load [these subtitles](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-delayed.en.srt) from **Load captions** below the video. They are half a second late. Click the line about the background, choose **Edit captions** and press **−0.5**. The sixth line should now start at exactly 15 seconds.
+
+- For an unknown delay, pause the recording where a phrase starts. Open the editor, select that line and match it to the playhead. This shifts the entire track. Change the wording of individual lines with the arrows or line number.
+- **Save SRT** downloads the draft without changing the lesson. [Check the corrected example](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-revised.en.srt). **Apply edits** regroups captions under the slides and supports one-step undo. Save the project to keep edits.
+- The Export menu always downloads the entire caption track, even with a search or star filter. SRT output is plain text. Positioning and styles are discarded.
+- Starts below zero are clipped. Lines entirely before zero require explicit approval to omit. Lines after the recording are retained. For older projects that only contain starts, SRT uses the next later start or up to three seconds.
+
+[Caption editor screenshot](docs/captions-en.png)
+
 ## Bring slides into a Markdown notebook
 
-Try [the full example](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-markdown.en.zip) or [just the starred slide](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-selected.en.zip). Unzip the folder and copy it into your vault or open `notes.md` in a Markdown viewer. Keep the `images` folder beside it.
+Try [the full example](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-markdown.en.zip) or [just the starred slide](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-selected.en.zip). Unzip the folder and copy it into your vault or open `notes.md` in a Markdown viewer. Keep the `images` folder beside it.
 
 Search for a phrase or turn on the star filter. The Export menu offers both **Markdown ZIP · All** and the number of slides currently shown. A filtered ZIP preserves the original slide numbers and includes every caption on those slides. The video, search terms and editing settings stay out of the archive.
 
@@ -32,7 +43,7 @@ Choose **Project → Open project** or drop the saved file into the editor. You 
 
 Save manually and check the download before closing the tab. Projects, HTML and print always include all slides. The video stays separate. Check filenames and lesson contents before sharing a project.
 
-[Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color.en.slidesnips.json) · [Sample handout](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.4.0/color-handout.en.html) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
+[Sample project](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color.en.slidesnips.json) · [Sample handout](https://github.com/ShindaiAlice/slidesnips/releases/download/v0.5.0/color-handout.en.html) · [Sample video](demo/colors.webm) · [Sample captions](demo/colors.en.srt)
 
 ## Review faster
 

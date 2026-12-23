@@ -181,6 +181,8 @@ progress{flex:1;accent-color:var(--accent);height:10px;width:50px}
 .subbar{margin:15px -20px -8px;gap:10px;color:var(--quiet);font-size:13px;border-top:1px dashed #d2c9e6;
   padding:7px 20px;background:linear-gradient(90deg,#f3f0fc,#f5faff)}
 .subbar .plain{padding-left:2px}
+.subbar #proofread{padding-inline:10px;background:var(--paper);height:32px;flex-shrink:0}
+.subbar #proofread:hover{background:#efe5ff}
 #subName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .subbar .icon{height:28px;width:28px}
 
@@ -252,6 +254,44 @@ dialog{width:min(530px,92%);border:1px solid #b9a8d7;border-radius:18px;color:va
 dialog .row{position:sticky;top:0;z-index:1;background:linear-gradient(115deg,#fff4cf,#eee6ff);
   margin-inline:-24px;padding:15px 22px;border-bottom:1px dashed #c1afd7}
 dialog::backdrop{background:#23183470;backdrop-filter:blur(4px)}
+#captionPanel{font-size:14px}
+#captionPanel input[type=number]{border:1px solid #bfb2d6;background:white;border-radius:7px;min-height:34px;padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums}
+.proof-nav,.offset-controls,.proof-actions{display:flex;align-items:center;gap:8px}
+.proof-nav{margin:18px 0 14px;flex-wrap:wrap;font-size:13px;color:var(--quiet)}
+.proof-nav .icon{border:1px solid var(--border)}
+#cueIndex{width:72px}
+#cueTime,#syncTime{font:600 13px/1.5 Consolas,monospace;color:var(--teal);font-variant-numeric:tabular-nums}
+#cueTime{margin-left:auto}
+.proof-label{display:block;font-weight:650}
+#cueText{font-size:15px;font-weight:400;line-height:23px;padding:6px 11px}
+.offset-panel{background:#f4f0fd;border:1px solid #e6dbf7;padding:13px 15px;margin-top:15px;border-radius:12px}
+.offset-controls{margin-top:9px}
+.offset-controls button{font-size:14px;padding:0 12px;height:34px}
+#offset{flex:1;width:70px}
+#syncCue{padding-inline:10px;height:36px}
+#offsetHint,.proof-hint{color:var(--quiet);font-size:13px;line-height:1.6;margin:9px 0}
+#proofSummary,#estimate,#skipLabel{font-size:13px;line-height:1.55;overflow-wrap:anywhere;margin-top:10px}
+#proofSummary{color:var(--teal)}
+#skipLabel,#estimate,#proofSummary.warn{color:#855008}
+#skipLabel{display:block}
+#allowSkip{accent-color:var(--accent)}
+.proof-actions{margin-top:15px;justify-content:flex-end}
+.proof-hint{text-align:right;margin-bottom:0}
+@media(max-width:560px){
+  #captionPanel{padding:0 15px 16px}
+  #captionPanel .row{margin-inline:-15px;padding:10px 15px}
+  #cueTime{flex-basis:100%;margin-top:3px}
+  .proof-nav{margin:12px 0}
+  .proof-actions button{font-size:13px;padding:0 10px;flex:1}
+  .offset-panel{padding:10px}
+  .offset-controls{gap:5px}
+  .offset-controls button{font-size:13px;padding:0 8px}
+  #syncCue{width:100%;height:auto;min-height:36px;flex-wrap:wrap;gap:5px;padding:5px}
+  #syncCue svg{display:none}
+  .subbar{flex-wrap:wrap;gap:4px 8px}
+  .subbar #subName{order:3;flex-basis:100%}
+  .subbar .icon{margin-left:auto}
+}
 ol{padding-left:22px;margin-bottom:4px}
 li{margin-top:14px;line-height:1.75}
 li::marker{color:var(--accent);font-weight:700}
@@ -460,6 +500,7 @@ li::marker{color:var(--accent);font-weight:700}
           <button id="html" data-icon="file"><span data-en="Offline HTML">离线 HTML 讲义</span></button>
           <button id="markdown" data-icon="archive"><span data-en="Markdown ZIP · All">Markdown ZIP · 全部</span></button>
           <button id="selection" data-icon="archive" hidden><span></span></button>
+          <button id="srt" data-icon="captions" hidden><span data-en="Captions · SRT">全课字幕 · SRT</span></button>
           <button id="print" data-icon="print"><span data-en="Print / Save PDF">打印 / 另存 PDF</span></button>
         </div>
       </div>
@@ -521,6 +562,7 @@ li::marker{color:var(--accent);font-weight:700}
         <div class="progress" hidden><progress max="100" value="0"></progress><span id="status" role="status"></span><button class="plain small" id="cancel" data-en="Cancel">取消</button></div>
         <div class="subbar">
           <button class="plain small" id="subs" data-icon="captions"><span data-en="Load captions">导入字幕</span></button>
+          <button class="small" id="proofread" data-icon="note" aria-haspopup="dialog" hidden><span data-en="Edit captions">校对字幕</span></button>
           <span id="subName"></span><button class="icon" data-icon="close" id="remove" aria-label="移除字幕 / Remove captions"></button>
         </div>
       </section>
@@ -553,10 +595,44 @@ li::marker{color:var(--accent);font-weight:700}
 <input hidden type="file" id="captions" accept=".srt,.vtt,.bcc,.json">
 <input hidden type="file" id="projectFile" accept=".json">
 <input hidden type="file" id="original" accept="video/*">
+<dialog id="captionPanel" aria-labelledby="proof-title">
+  <div class="row"><h2 id="proof-title" data-en="Edit captions">校对字幕</h2><div class="spacer"></div>
+    <button class="icon" id="closeCaptions" aria-label="取消 / Cancel" data-icon="close"></button>
+  </div>
+  <div class="proof-nav">
+    <button class="icon" data-icon="previous" id="prevCue" aria-label="上一句 / Previous caption"></button>
+    <label><span data-en="Line">第</span> <input type="number" min="1" id="cueIndex"> <span id="cueCount"></span></label>
+    <button class="icon" data-icon="next" id="nextCue" aria-label="下一句 / Next caption"></button>
+    <span id="cueTime"></span>
+  </div>
+  <label class="proof-label"><span data-en="Caption text">字幕原文</span>
+    <textarea rows="3" id="cueText" autofocus></textarea>
+  </label>
+  <div class="offset-panel">
+    <label for="offset" class="proof-label" data-en="Shift every caption (seconds)">整轨偏移（秒）</label>
+    <div class="offset-controls">
+      <button id="earlier" aria-label="−0.5 秒 / −0.5 seconds">−0.5</button>
+      <input type="number" step="0.001" value="0" id="offset" aria-describedby="offsetHint">
+      <button id="later" aria-label="+0.5 秒 / +0.5 seconds">+0.5</button>
+      <button id="zero" class="plain small" data-en="Reset">归零</button>
+    </div>
+    <p id="offsetHint" data-en="Negative moves captions earlier. Positive moves them later.">负数提前，正数延后。调整会影响全部字幕。</p>
+    <button id="syncCue" class="small" data-icon="link"><span data-en="Match this line to playhead">本句对齐到播放位置</span><span id="syncTime"></span></button>
+  </div>
+  <p id="proofSummary" role="status"></p>
+  <label id="skipLabel" hidden><input type="checkbox" id="allowSkip"> <span data-en="Omit lines that end before or at zero">跳过结束时间不晚于零秒的字幕</span></label>
+  <p id="estimate" hidden data-en="This project has missing end times. SRT uses the next start or up to 3 seconds.">旧进度缺少部分结束时间。导出 SRT 时估算至下一句，最长 3 秒。</p>
+  <div class="proof-actions">
+    <button id="draftSrt" data-icon="download"><span data-en="Save SRT">下载 SRT</span></button>
+    <button class="primary" id="applyTrack" data-en="Apply edits">应用校正</button>
+  </div>
+  <p class="proof-hint" data-en="Save SRT exports the draft. Apply edits updates your slides.">可直接下载校正稿。点「应用校正」才会更新课页。</p>
+</dialog>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="row"><h2 id="guide-title" data-en="Using SlideSnips">使用说明</h2><div class="spacer"></div><button class="icon" data-icon="close" id="exit" aria-label="关闭 / Close"></button></div>
   <ol>
     <li data-en="Open a local video, or drop it together with a UTF-8 SRT, VTT or Bilibili BCC/JSON file. No transcription or OCR is performed.">打开本地视频，也可把视频和 UTF-8 编码的 SRT、VTT 或 B 站 BCC/JSON 字幕一起拖入。工具不会识别语音或图片里的文字。</li>
+    <li data-en="Pause on a phrase, open Edit captions, pick the matching line and sync it to the playhead. This shifts the whole track.">在一句话开头暂停，点「校对字幕」选中对应句子，再点「本句对齐到播放位置」即可移动整条字幕轨。</li>
     <li data-en="Crop to exclude the presenter. Lower the threshold for small changes. Raise it if too many pages appear. Reduce the sampling interval for fast slides. Extract to apply the settings.">框选课件可避开讲师和弹幕。漏页就调低阈值，重复页多就调高。快速翻页请缩短采样间隔。点击提取课页应用设置。</li>
     <li data-en="Click a caption to seek. Capture a frame, replace an image or merge a slide into its predecessor. Undo the last of these changes before making your next edit.">点字幕回到原话。每页可加笔记、换成当前画面或并入上一页。手动截取、替换和合并都能在下一次编辑前撤销。</li>
     <li data-en="Star slides for revision. Use the arrows beside Play or the arrow keys outside text fields to move between visible slides. Press / to search. Select the page number to find the current slide and caption. If the slide is hidden, this clears the filters.">点星标记重点，按 / 搜索。播放键两侧的箭头可以在筛选结果中翻页，也可以在非输入状态下按左右方向键翻页。点播放器上的页码可定位当前课页和字幕。若该页已被筛掉，会清除筛选。</li>
@@ -657,7 +733,7 @@ function readCues(raw) {
     return body
       .filter(c => Number.isFinite(c?.from) && c.from >= 0 && Number.isFinite(c.to) &&
         c.to > c.from && typeof c.content === 'string' && c.content.trim())
-      .map(c => ({t:c.from, text:c.content.trim()}))
+      .map(c => ({t:c.from, end:c.to, text:c.content.trim()}))
       .sort((a,b) => a.t - b.t)
   }
   const blocks = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/)
@@ -679,7 +755,7 @@ function readCues(raw) {
       .replace(/<\/?(?:c|b|i|u|v|ruby|rt|lang)(?:[.\s][^>]*)?>|<\d[\d:.]+>/gi, '')
       .replace(/&(amp|lt|gt|nbsp);/g, (_, key) => ({amp:'&', lt:'<', gt:'>', nbsp:' '})[key])
       .replace(/\s+/g, ' ').trim()
-    if (text) cues.push({t, text})
+    if (text) cues.push({t, end, text})
   }
   return cues.sort((a,b) => a.t - b.t)
 }
@@ -812,10 +888,11 @@ function readProject(raw) {
     return {start,at,note,starred:!!starred,src}
   })
   last = -1
-  const cues = p.cues.map(({t,text}) => {
+  const cues = p.cues.map(({t,end,text}) => {
     check(time(t) && t >= last && typeof text === 'string')
+    check(end === undefined || (time(end) && end > t))
     last = t
-    return {t,text}
+    return end === undefined ? {t,text} : {t,end,text}
   })
   return {video:{name:video.name,duration,width,height},position,rate,step,threshold,
     crop:region,captionName,pages,cues}
@@ -1103,10 +1180,68 @@ const Notes = (() => {
 if (typeof module!=='undefined') module.exports=Notes
 
 'use strict'
+
+// Keep integer milliseconds at the file boundary. Older v1 projects only
+// stored start times, so infer an end for preview/SRT without inventing an
+// original end in the project data.
+const Captions = (() => {
+  function ms(t) {
+    const n=Math.round(t*1000)
+    if(!Number.isSafeInteger(n))throw Error('time')
+    return n
+  }
+  function stamp(n,separator='.') {
+    if(!Number.isSafeInteger(n))throw Error('time')
+    if(n<0)return '−'+stamp(-n,separator)
+    const two=x=>String(x).padStart(2,'0')
+    return two(Math.floor(n/3600000))+':'+two(Math.floor(n/60000)%60)+':'+
+      two(Math.floor(n/1000)%60)+separator+String(n%1000).padStart(3,'0')
+  }
+  function range(cues,i,offset=0) {
+    const line=cues[i],start=ms(line.t)
+    const next=ms(cues[i+1]?.t ?? line.t+3)
+    const end=line.end===undefined ? Math.min(start+3000,next>start?next:start+3000) : ms(line.end)
+    const from=start+offset,to=Math.max(start+1,end)+offset
+    if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to))throw Error('time')
+    return {from,to}
+  }
+  // Changes are indexed by the original row, not the cue text or start time.
+  // Two speakers may have identical timestamps.
+  function revise(cues,offset,changes=new Map(),duration=Infinity) {
+    const lines=[]
+    let clipped=0,skipped=0,beyond=0
+    for(let i=0;i<cues.length;i++){
+      const {from,to}=range(cues,i,offset)
+      if(to<=0){skipped++;continue}
+      const original=cues[i]
+      const text=(changes.get(i)??original.text).trim()
+      if(!text)throw Error('empty')
+      if(from<0)clipped++
+      if(from/1000>=duration)beyond++
+      const row={t:Math.max(0,from)/1000,text}
+      if(original.end!==undefined)row.end=to/1000
+      lines.push(row)
+    }
+    return {lines,clipped,skipped,beyond}
+  }
+  function srt(lines) {
+    return lines.map(({text},i)=>{
+      const {from,to}=range(lines,i)
+      const plain=text.replace(/\s+/g,' ').trim().replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      return (i+1)+'\r\n'+stamp(from,',')+' --> '+stamp(to,',')+'\r\n'+plain+'\r\n'
+    }).join('\r\n')
+  }
+  return {ms,stamp,range,revise,srt}
+})()
+if(typeof module!=='undefined')module.exports=Captions
+
+'use strict'
 const $ = id => document.getElementById(id)
 const video = $('movie')
 const demoURL = video.src
 let demoCaptions = false
+let trackChanged = false
 const icons = {
   undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   previous:'M6 5v14M19 5 9 12l10 7z', next:'M18 5v14M5 5l10 7-10 7z',
@@ -1182,7 +1317,7 @@ function setLanguage() {
     focus:tr('专注模式','Focus mode'),help:tr('使用说明','Help'),
     offline:tr('下载离线版','Download app'),
     rate:tr('播放速度','Playback speed'),project:tr('编辑进度','Project'),
-    undo:tr('撤销上一次课页操作','Undo last slide edit'),
+    undo:tr('撤销上一次课页或字幕操作','Undo last slide or caption edit'),
     starred:tr('只看重点','Show starred slides'),list:tr('课页列表','Slide list'),
     full:tr('全屏','Full screen'),remove:tr('移除字幕','Remove captions')
   })) {
@@ -1345,6 +1480,19 @@ function forgetEdit() {
 }
 $('undo').onclick = ()=>{
   if (!previousEdit || busy) return
+  if (previousEdit.track) {
+    const track=previousEdit.track
+    cues=track.cues
+    subName=track.subName
+    demoCaptions=track.demoCaptions
+    if(demoCaptions)loadDemoCaptions()
+    dirty=trackChanged=true
+    forgetEdit()
+    render()
+    revealSlide()
+    notice(tr('已撤销上一次字幕操作','Last caption edit undone'))
+    return
+  }
   const {pages:before,index} = previousEdit
   pages = before
   dirty = true
@@ -1364,6 +1512,7 @@ function render() {
   $('seek').max = duration || 1
   $('subName').textContent = subName || tr('可选，支持 SRT / VTT / BCC','Optional SRT / VTT / BCC')
   $('remove').hidden = !subName
+  $('proofread').hidden = $('srt').hidden = !cues.length
   $('save').disabled = !pages.length || busy
   $('saveProject').disabled = !pages.length || busy
   $('starred').setAttribute('aria-pressed',String(onlyStarred))
@@ -1703,9 +1852,132 @@ async function detect(signal) {
 
 'use strict'
 
+function rememberTrack() {
+  previousEdit={track:{cues,subName,demoCaptions}}
+  $('undo').hidden=false
+}
+function downloadSrt(lines) {
+  try{
+    download(Captions.srt(lines),'application/x-subrip',title()+'.srt')
+  }catch{
+    notice(tr('无法导出，请检查字幕时间。','Check caption times and try again.'))
+  }
+}
+$('srt').onclick=()=>downloadSrt(cues)
+
+// The modal owns a draft. Seeking through lines or downloading an SRT never
+// mutates the active track. Applying is one undoable edit.
+;(()=>{
+  const panel=$('captionPanel'),offset=$('offset'),text=$('cueText')
+  const line=$('cueIndex'),allow=$('allowSkip')
+  let index=0,anchor=0,draft=null
+  const changes=new Map()
+  function refresh() {
+    const warning=$('proofSummary')
+    warning.classList.remove('warn')
+    const info=[]
+    let invalid
+    if(!offset.validity.valid||!Number.isFinite(offset.valueAsNumber)){
+      invalid=tr('偏移请精确到毫秒。','Enter a shift to the nearest millisecond.')
+    }else if(!text.value.trim()){
+      invalid=tr('字幕不能为空。','A caption cannot be empty.')
+    }
+    draft=null
+    $('cueTime').textContent=''
+    $('skipLabel').hidden=true
+    if(!invalid){
+      try{
+        const shift=Captions.ms(offset.valueAsNumber)
+        const {from,to}=Captions.range(cues,index,shift)
+        $('cueTime').textContent=Captions.stamp(from)+' → '+Captions.stamp(to)
+        draft=Captions.revise(cues,shift,changes,recording().duration)
+        const {clipped,skipped,beyond,lines}=draft
+        info.push(tr('改字 '+changes.size+' 句，保留 '+lines.length+' 句。',
+          changes.size+' edited · '+lines.length+' kept.'))
+        if(clipped)info.push(tr(clipped+' 句将从零秒开始。',clipped+' will start at zero.'))
+        if(beyond)info.push(tr(beyond+' 句超过片长，仍会保留。',beyond+' start beyond the video and will be kept.'))
+        if(skipped)info.push(tr(skipped+' 句完全早于视频。',skipped+' end before the video starts.'))
+        if(!lines.length)invalid=tr('没有可保留的字幕，请减小偏移。','No lines would remain. Reduce the shift.')
+        $('skipLabel').hidden=!skipped||!lines.length
+        warning.classList.toggle('warn',!!(clipped||skipped||beyond))
+      }catch{
+        invalid=tr('请检查偏移和字幕时间。','Check the shift and caption times.')
+      }
+    }
+    if(invalid)warning.classList.add('warn')
+    warning.textContent=invalid||info.join(' ')
+    const blocked=!!invalid||!draft||!!(draft.skipped&&!allow.checked)
+    $('draftSrt').disabled=blocked
+    $('applyTrack').disabled=blocked||(!changes.size&&!offset.valueAsNumber)
+    $('prevCue').disabled=index===0||!text.value.trim()
+    $('nextCue').disabled=index===cues.length-1||!text.value.trim()
+    line.disabled=!text.value.trim()
+  }
+  function select(i) {
+    index=Number.isSafeInteger(i)?Math.min(cues.length-1,Math.max(0,i)):index
+    line.value=index+1
+    text.value=changes.get(index)??cues[index].text
+    refresh()
+  }
+  function resetShift() {
+    allow.checked=false
+    refresh()
+  }
+  function shift(ms) {
+    offset.value=ms/1000
+    resetShift()
+  }
+  $('proofread').onclick=()=>{
+    if(!cues.length||busy)return
+    video.pause()
+    anchor=position()
+    changes.clear()
+    offset.value=0
+    allow.checked=false
+    line.max=cues.length
+    $('cueCount').textContent='/ '+cues.length
+    $('syncTime').textContent=Captions.stamp(Captions.ms(anchor))
+    $('estimate').hidden=!cues.some(c=>c.end===undefined)
+    select(cues.findLastIndex(c=>c.t<=anchor))
+    panel.showModal()
+    panel.scrollTop=0
+  }
+  $('prevCue').onclick=()=>select(index-1)
+  $('nextCue').onclick=()=>select(index+1)
+  line.onchange=()=>select(line.valueAsNumber-1)
+  line.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();line.blur();text.focus()}}
+  text.oninput=()=>{
+    if(text.value.trim()===cues[index].text)changes.delete(index)
+    else changes.set(index,text.value)
+    refresh()
+  }
+  offset.oninput=resetShift
+  $('zero').onclick=()=>shift(0)
+  $('earlier').onclick=()=>shift(Math.round((offset.valueAsNumber||0)*1000)-500)
+  $('later').onclick=()=>shift(Math.round((offset.valueAsNumber||0)*1000)+500)
+  $('syncCue').onclick=()=>shift(Math.round(anchor*1000)-Math.round(cues[index].t*1000))
+  allow.onchange=refresh
+  $('draftSrt').onclick=()=>{if(draft)downloadSrt(draft.lines)}
+  $('closeCaptions').onclick=()=>panel.close()
+  panel.onclose=()=>{draft=null;changes.clear();text.value=''}
+  $('applyTrack').onclick=()=>{
+    if(!draft||$('applyTrack').disabled)return
+    rememberTrack()
+    cues=draft.lines
+    demoCaptions=false
+    dirty=trackChanged=true
+    panel.close()
+    render()
+    revealSlide()
+    notice(tr('已更新全课字幕，可撤销。','Captions updated. Undo is available.'))
+  }
+})()
+
+'use strict'
+
 function setBusy(value) {
   busy = value
-  for (const id of ['open','demo','remove','subs','project','linkMovie','starred','undo']) $(id).disabled = value
+  for (const id of ['open','demo','remove','subs','proofread','project','linkMovie','starred','undo']) $(id).disabled = value
   for (const id of ['scan','crop','reset','threshold','step','snap','play','mute','full','rate']) {
     $(id).disabled = value || !!detached
   }
@@ -1731,8 +2003,8 @@ async function runTask(fn) {
 }
 $('cancel').onclick = ()=>abort?.abort()
 function allowReset() {
-  return !dirty || confirm(tr('继续会替换已有课页和笔记。确定继续吗？',
-    'Continue and replace your current slides and notes?'))
+  return !dirty || confirm(tr('当前有未保存的更改，确定继续吗？',
+    'You have unsaved changes. Continue?'))
 }
 window.addEventListener('beforeunload',e=>{
   if (dirty) { e.preventDefault(); e.returnValue = true }
@@ -1749,11 +2021,11 @@ async function extract(signal) {
   signal.throwIfAborted()
   pages = result
   forgetEdit()
-  dirty = false
+  dirty = trackChanged
   clearSearch()
 }
 $('scan').onclick = ()=>{
-  if (allowReset()) runTask(extract)
+  if (!pages.length || allowReset()) runTask(extract)
 }
 
 async function parseFile(file) {
@@ -1830,7 +2102,7 @@ async function openProject(file,source) {
     pages = saved.pages
     forgetEdit()
     region = saved.crop
-    demoCaptions = dirty = false
+    demoCaptions = trackChanged = dirty = false
     $('step').value = saved.step
     $('threshold').value = saved.threshold
     $('threshold').oninput()
@@ -1877,7 +2149,7 @@ async function importFiles(files, demo=false) {
     if (replacing) {
       await switchVideo(source,signal)
       fileName = source?.name || ''
-      dirty = false
+      dirty = trackChanged = false
       pages = []
       forgetEdit()
       region = null
@@ -1889,6 +2161,10 @@ async function importFiles(files, demo=false) {
         $('rate').value = '1'
         $('rate').onchange()
       }
+    }
+    if (!replacing) {
+      rememberTrack()
+      dirty = trackChanged = true
     }
     cues = nextCues
     subName = sub?.name || ''
@@ -1914,7 +2190,10 @@ $('original').onchange = e=>{
   if (file) linkRecording(file)
 }
 $('subs').onclick = ()=>$('captions').click()
-$('remove').onclick = ()=>{ demoCaptions=false; cues=[]; subName=''; clearSearch() }
+$('remove').onclick = ()=>{
+  rememberTrack()
+  demoCaptions=false; cues=[]; subName=''; dirty=trackChanged=true; clearSearch()
+}
 $('demo').onclick = ()=>importFiles([],true)
 for (const id of ['files','captions']) {
   $(id).onchange = e=>{
@@ -1925,12 +2204,13 @@ for (const id of ['files','captions']) {
 }
 window.ondragover = e=>{
   e.preventDefault()
-  if (!busy && e.dataTransfer.types.includes('Files')) $('drop').hidden = false
+  if (!busy && !$('captionPanel').open && e.dataTransfer.types.includes('Files')) $('drop').hidden = false
 }
 window.ondragleave = e=>{ if (!e.relatedTarget) $('drop').hidden = true }
 window.ondrop = e=>{
   e.preventDefault()
   $('drop').hidden = true
+  if ($('captionPanel').open) return
   const files = Array.from(e.dataTransfer.files)
   if (detached && files.length === 1 && files[0].type.startsWith('video/')) return linkRecording(files[0])
   importFiles(files)
@@ -1948,6 +2228,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('focusin',e=>{ if (!e.target.closest('.menu')) showMenu(null) })
 document.addEventListener('keydown',e=>{
+  if ($('captionPanel').open) return
   if (e.key === 'Escape') {
     const opener = document.querySelector('.menu button[aria-expanded=true]')
     showMenu(null)
@@ -2003,7 +2284,7 @@ $('saveProject').onclick = ()=>{
     captionName:subName,pages,cues}
   try {
     download(JSON.stringify(data),'application/json',title()+'.slidesnips.json')
-    dirty = false
+    dirty = trackChanged = false
     notice(tr('进度包含截图、字幕和笔记，请另存原视频。','Project includes slides, captions and notes. Keep the recording separately.'))
   } catch {
     notice(tr('无法保存进度，请尝试导出讲义。','Could not save the project. Try exporting a handout.'))

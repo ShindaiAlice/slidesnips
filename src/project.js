@@ -33,10 +33,11 @@ function readProject(raw) {
     return {start,at,note,starred:!!starred,src}
   })
   last = -1
-  const cues = p.cues.map(({t,text}) => {
+  const cues = p.cues.map(({t,end,text}) => {
     check(time(t) && t >= last && typeof text === 'string')
+    check(end === undefined || (time(end) && end > t))
     last = t
-    return {t,text}
+    return end === undefined ? {t,text} : {t,end,text}
   })
   return {video:{name:video.name,duration,width,height},position,rate,step,threshold,
     crop:region,captionName,pages,cues}
